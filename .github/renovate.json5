@@ -107,6 +107,12 @@
       "recreateWhen": "always",
     },
     {
+      // The ubuntu-24.04 runners are pinned on purpose: 26.04 breaks osbuild's /dev mount (see create-vmdk-image.yaml).
+      matchDatasources: ['github-runners'],
+      matchPackageNames: ['ubuntu'],
+      enabled: false,
+    },
+    {
       // Renovate itself (the pinned renovate version and the renovatebot/github-action) automerges for every
       // update type, in one PR together. Last, so it wins over the groups and the manual-review rules above.
       matchPackageNames: ['renovate', 'renovatebot/github-action'],
