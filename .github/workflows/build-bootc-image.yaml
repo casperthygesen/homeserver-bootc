@@ -11,7 +11,7 @@ on:
         required: true
         type: string
       hosted_runners:
-        description: "Use GitHub-hosted runners for homeserver-gui instead of the private arc-ubuntu runner"
+        description: "Use GitHub-hosted runners for homeserver-gui instead of the private arc-homeserver-bootc-build runner"
         required: false
         default: false
         type: boolean
@@ -32,8 +32,8 @@ env:
 jobs:
   build-bootc-image:
     name: Build image ${{ inputs.image }}
-    runs-on: ${{ inputs.image == 'homeserver-gui' && !inputs.hosted_runners && 'arc-ubuntu' || 'ubuntu-latest' }}
-    #runs-on: arc-ubuntu
+    runs-on: ${{ inputs.image == 'homeserver-gui' && !inputs.hosted_runners && 'arc-homeserver-bootc-build' || 'ubuntu-latest' }}
+    #runs-on: arc-homeserver-bootc-build
     #runs-on: ubuntu-latest
     continue-on-error: false
     environment: ${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}
@@ -425,8 +425,8 @@ jobs:
 
   run-on-pr:
     name: "Run on PR: ${{ inputs.image }}"
-    runs-on: ${{ inputs.image == 'homeserver-gui' && !inputs.hosted_runners && 'arc-ubuntu' || 'ubuntu-latest' }}
-    #runs-on: 'arc-ubuntu'
+    runs-on: ${{ inputs.image == 'homeserver-gui' && !inputs.hosted_runners && 'arc-homeserver-bootc-build' || 'ubuntu-latest' }}
+    #runs-on: 'arc-homeserver-bootc-build'
     needs:
       - build-bootc-image
     if: ${{ github.event_name == 'pull_request' }}

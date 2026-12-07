@@ -10,7 +10,7 @@ on:
         default: false
         type: boolean
       hosted_runners:
-        description: "Build on GitHub-hosted runners instead of the private arc-ubuntu runner (homeserver-gui only). The hosted disk may be too small for the GUI image."
+        description: "Build on GitHub-hosted runners instead of the private arc-homeserver-bootc-build runner (homeserver-gui only). The hosted disk may be too small for the GUI image."
         required: false
         default: false
         type: boolean
