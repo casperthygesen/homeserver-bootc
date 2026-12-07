@@ -143,7 +143,7 @@ flowchart LR
   MetalLB address of `claude-vm-upgrade-lb`). It reports the booted and staged ostree deployment (`rpm-ostree status --json`, local), then, when a
   click is waiting, starts `bootc-fetch-apply-updates.service`, the unit the 03:00 timer runs. The answer is only `{"upgrade": true|false}`, so the
   cluster never sends a command; at most one upgrade per hour. Nothing is seeded: until the DNS record exists the poll only logs that the page is
-  unreachable. Access control is a per-VM token, read from the virtiofs share `upgrade-token` (`run-vmupgrade.mount`); without it the service is skipped. Check with
+  unreachable. Access control is a per-VM token that the cloud-init `bootcmd` writes to `/run/vmupgrade/token` on every boot; without it the service is skipped. Check with
   `journalctl -u claude-vm-upgrade-poll`. The homeserver image ships the same script (`usr/libexec/vm-upgrade-poll`); keep the two identical.
 - **Versions:** Claude Code and Playwright are pinned by `ARG ... # renovate:` lines in the containerfile, iron-proxy in
   `build_files/claude-vm-utilities.sh`, and crane, hadolint, actionlint, shfmt, kubectl, helm, kustomize, kubeconform, flux and flux-schema in

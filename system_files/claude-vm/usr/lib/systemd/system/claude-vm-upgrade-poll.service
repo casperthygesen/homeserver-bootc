@@ -2,8 +2,8 @@
 Description=Report to the Update VMs page and ask whether to run bootc upgrade
 Documentation=file:///usr/share/doc/claude-vm/README.md
 ConditionPathExists=/run/vmupgrade/token
-After=network-online.target run-vmupgrade.mount
-Wants=network-online.target run-vmupgrade.mount
+After=network-online.target
+Wants=network-online.target
 
 [Service]
 Type=oneshot
