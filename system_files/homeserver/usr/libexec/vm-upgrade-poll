@@ -6,7 +6,7 @@
 # The claim answer is only {"upgrade": true|false}: nothing from the network is run or used as an argument, so the cluster can at
 # worst ask for an upgrade of the image this machine already tracks.
 # The page is at the hardcoded name below (a Cloudflare A record, DNS only, to the MetalLB address of claude-vm-upgrade-lb). Access control
-# is the per-VM X-Upgrade-Token from the virtiofs share run-vmupgrade.mount. The same script ships in the claude-vm and homeserver
+# is the per-VM X-Upgrade-Token that cloud-init (bootcmd) writes to /run/vmupgrade/token. The same script ships in the claude-vm and homeserver
 # images; keep the two copies identical.
 set -euo pipefail
 
