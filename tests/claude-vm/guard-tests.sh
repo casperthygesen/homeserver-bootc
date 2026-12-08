@@ -154,8 +154,9 @@ grep -qix 'passwordauthentication no' <<<"$sshd_config"
 
 echo "--- cloud-init (only for a KubeVirt cidata disk) ---"
 rpm -q cloud-init
-# only NoCloud, so ds-identify leaves cloud-init off on a VM without a cidata disk (this one): adding "None" would turn it on everywhere
-grep -qx 'datasource_list: \[NoCloud\]' /etc/cloud/cloud.cfg.d/90-claude-vm.cfg
+# two datasources besides None, so ds-identify searches and leaves cloud-init off on a VM without a cidata or config-2 disk (this one);
+# one entry, or an entry and None, would enable it everywhere
+grep -qx 'datasource_list: \[NoCloud, ConfigDrive\]' /etc/cloud/cloud.cfg.d/90-claude-vm.cfg
 if systemctl is-active --quiet cloud-init.target; then
     echo "cloud-init must be inert without a cidata disk"
     systemctl status cloud-init-main.service cloud-init.target --no-pager || true
