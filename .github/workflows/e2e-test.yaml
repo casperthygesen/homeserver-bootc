@@ -192,7 +192,7 @@ jobs:
               'sudo journalctl -b --no-pager -o short-precise | tail -n +1' > out/journal/boot.log || true
           # The guest's serial console shows a boot that never reaches sshd; the journal above needs SSH.
           echo "::group::QEMU serial console (last 300 lines)"
-          tail -n 300 out/qemu-serial.log || true
+          sudo tail -n 300 out/qemu-serial.log || true
           echo "::endgroup::"
           # Stop QEMU
           echo quit | sudo socat - unix-connect:/tmp/qemu-monitor-sock
@@ -210,7 +210,7 @@ jobs:
             echo '```'
             echo "#### Serial console (last 300 lines)"
             echo '```'
-            tail -n 300 out/qemu-serial.log || true
+            sudo tail -n 300 out/qemu-serial.log || true
             echo '```'
             echo "</details>"
           } >> $GITHUB_STEP_SUMMARY
