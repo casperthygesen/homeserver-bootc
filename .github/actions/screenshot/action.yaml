@@ -9,11 +9,8 @@ runs:
           # Dump framebuffer to PPM via QEMU monitor
           echo "screendump /tmp/vm.ppm" | sudo socat - UNIX-CONNECT:/tmp/qemu-monitor-sock
 
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends imagemagick
-
-          # Convert PPM → PNG
-          sudo convert /tmp/vm.ppm /tmp/vm.png
+          # Convert PPM → PNG (standard library only: no image library on the runner)
+          sudo python3 -I .github/scripts/ppm2png.py /tmp/vm.ppm /tmp/vm.png
 
       - name: Upload screenshot as artifact
         id: screenshot
