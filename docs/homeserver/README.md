@@ -92,12 +92,10 @@ Manage the install cache with `ghostty +ssh-cache` (for example `--prune=30d`).
 
 ## Update button
 
-`vm-upgrade-poll.timer` (every minute) runs `/usr/libexec/vm-upgrade-poll homeserver`, which reports the booted and staged ostree deployment
-(`rpm-ostree status --json`, local) to the "Update VMs" page in the cluster (`claude-system/vm-upgrade` in talos-gitops) at
-`http://vm-upgrade.portableinfo.cloud` (hardcoded; a Cloudflare A record, DNS only), and starts `bootc-fetch-apply-updates.service` when a click is
-waiting. That unit already runs every 10 minutes (`bootc-fetch-apply-updates.timer.d/updates.conf`), so the button only brings the next upgrade
-forward; it reboots only if a new image exists. At most one button upgrade per hour. Until the DNS record exists the poll only logs that the page
-is unreachable. The page needs this VM's token, written to `/run/vmupgrade/token` by the cloud-init `bootcmd` on every boot; without it the service is skipped. Check with `journalctl -u vm-upgrade-poll`. The claude-vm image ships the same script; keep the two identical.
+The image has no poller. talos-gitops attaches one (`k8s/virtualmachines/vm-upgrade-poll/`) to the KubeVirt VM as a ConfigMap disk, and the cloud-init
+`bootcmd` installs it as `vm-upgrade-poll.timer` on every boot, together with the per-VM token at `/run/vmupgrade/token`. A click starts
+`bootc-fetch-apply-updates.service`, which already runs every 10 minutes (`bootc-fetch-apply-updates.timer.d/updates.conf`), so the button only brings the next upgrade
+forward; it reboots only if a new image exists. Check with `journalctl -u vm-upgrade-poll`.
 
 ## Secrets (sops + age)
 

@@ -52,9 +52,6 @@ systemctl is-enabled --quiet bootc-fetch-apply-updates.timer
 # the 30-minute check stages new images without rebooting
 systemctl is-enabled --quiet claude-vm-upgrade-check.timer
 systemctl cat claude-vm-upgrade-check.service >/dev/null
-# the Update VMs poll is enabled; without the DNS record it only logs that the page is unreachable
-systemctl is-enabled --quiet claude-vm-upgrade-poll.timer
-systemctl cat claude-vm-upgrade-poll.service >/dev/null
 # each agent user has its own GitHub App; the refresher is a per-user template
 systemctl cat 'claude-vm-github-token@claude-rc-personal.service' 'claude-vm-github-token@claude-rc-personal.timer' >/dev/null
 jq -e '.env.CLAUDE_CODE_ENABLE_TELEMETRY == "1" and .env.OTEL_EXPORTER_OTLP_PROTOCOL == "http/protobuf" and .env.OTEL_METRICS_INCLUDE_SESSION_ID == "false"' /etc/claude-code/managed-settings.json >/dev/null
@@ -154,9 +151,16 @@ grep -qix 'passwordauthentication no' <<<"$sshd_config"
 
 echo "--- cloud-init (only for a KubeVirt cidata disk) ---"
 rpm -q cloud-init
-# only NoCloud, so ds-identify leaves cloud-init off on a VM without a cidata disk (this one): adding "None" would turn it on everywhere
-grep -qx 'datasource_list: \[NoCloud\]' /etc/cloud/cloud.cfg.d/90-claude-vm.cfg
-if systemctl is-active --quiet cloud-init.target; then echo "cloud-init must be inert without a cidata disk"; exit 1; fi
+# two datasources besides None, so ds-identify searches and leaves cloud-init off on a VM without a cidata or config-2 disk (this one);
+# one entry, or an entry and None, would enable it everywhere
+grep -qx 'datasource_list: \[NoCloud, ConfigDrive\]' /etc/cloud/cloud.cfg.d/90-claude-vm.cfg
+if systemctl is-active --quiet cloud-init.target; then
+    echo "cloud-init must be inert without a cidata disk"
+    systemctl status cloud-init-main.service cloud-init.target --no-pager || true
+    journalctl -b --no-pager -u 'cloud-init*' | tail -n 80 || true
+    cat /run/cloud-init/ds-identify.log 2>/dev/null | tail -n 60 || true
+    exit 1
+fi
 # its sshd-keygen drop-in would stop the image's host key generation, and cloud-init's ssh module is not used
 if [ -n "$(find /usr/lib/systemd/system -name 'disable-sshd-keygen-if-cloud-init-active.conf')" ]; then echo "the cloud-init sshd-keygen drop-in must be removed"; exit 1; fi
 ls /etc/ssh/ssh_host_*_key >/dev/null

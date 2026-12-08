@@ -48,8 +48,9 @@ sudo -u claude -H bash -lc '
 '
 
 echo "--- playwright drives headless chromium ---"
-# the tests are piped over ssh, so write the script to a temp file the claude user can read
-pw_script="$(mktemp --suffix=.js)"
+# the tests are piped over ssh, so write the script to a temp file the claude user can read: /tmp, not $TMPDIR, which a login
+# session points at the 0700 /run/user/<uid>
+pw_script="$(mktemp --tmpdir=/tmp --suffix=.js)"
 chmod 0644 "$pw_script"
 cat >"$pw_script" <<'JS'
 const { chromium } = require('playwright');

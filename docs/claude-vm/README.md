@@ -138,13 +138,9 @@ flowchart LR
   after it is published and shows as staged on the Update VMs page. `bootc-fetch-apply-updates.timer` runs `bootc upgrade --apply` at 03:00, so
   the staged image (or a newer one) reboots the VM and ends running sessions (Remote Control brings them back for about four hours). Drop
   `--apply` in `bootc-fetch-apply-updates.service.d/override.conf` to only stage.
-- **Update button:** `claude-vm-upgrade-poll.timer` (every minute) runs `poll-upgrade claude-vm`, which talks to the "Update VMs" page in the cluster
-  (`claude-system/vm-upgrade` in talos-gitops) at `http://vm-upgrade.portableinfo.cloud` (hardcoded; a Cloudflare A record, DNS only, to the
-  MetalLB address of `claude-vm-upgrade-lb`). It reports the booted and staged ostree deployment (`rpm-ostree status --json`, local), then, when a
-  click is waiting, starts `bootc-fetch-apply-updates.service`, the unit the 03:00 timer runs. The answer is only `{"upgrade": true|false}`, so the
-  cluster never sends a command; at most one upgrade per hour. Nothing is seeded: until the DNS record exists the poll only logs that the page is
-  unreachable. Access control is a per-VM token that the cloud-init `bootcmd` writes to `/run/vmupgrade/token` on every boot; without it the service is skipped. Check with
-  `journalctl -u claude-vm-upgrade-poll`. The homeserver image ships the same script (`usr/libexec/vm-upgrade-poll`); keep the two identical.
+- **Update button:** the image has no poller. talos-gitops attaches one (`k8s/virtualmachines/vm-upgrade-poll/`) as a ConfigMap disk, and the cloud-init
+  `bootcmd` installs it as `vm-upgrade-poll.timer` on every boot, together with the per-VM token at `/run/vmupgrade/token`. It reports the booted and staged
+  ostree deployment to the "Update VMs" page and starts `bootc-fetch-apply-updates.service` when a click is waiting. Check with `journalctl -u vm-upgrade-poll`.
 - **Versions:** Claude Code and Playwright are pinned by `ARG ... # renovate:` lines in the containerfile, iron-proxy in
   `build_files/claude-vm-utilities.sh`, and crane, hadolint, actionlint, shfmt, kubectl, helm, kustomize, kubeconform, flux and flux-schema in
   `build_files/claude-vm/mise.toml` (installed with mise at build time, Renovate's mise manager bumps them). The rest is Fedora packages.

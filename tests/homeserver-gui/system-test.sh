@@ -20,12 +20,6 @@ for s in $CORE_SERVICES; do
 done
 echo "✅ core services are OK"
 
-if systemctl is-enabled --quiet vm-upgrade-poll.timer; then
-    echo "vm-upgrade-poll.timer must be disabled on the GUI image"
-    exit 1
-fi
-echo "✅ vm-upgrade-poll.timer is disabled"
-
 # rootless podman needs privileged newuidmap/newgidmap
 for f in /usr/bin/newuidmap /usr/bin/newgidmap; do
     [[ "$(stat -c '%u:%g %a' "$f")" == "0:0 4755" ]] || {
