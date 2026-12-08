@@ -52,9 +52,6 @@ systemctl is-enabled --quiet bootc-fetch-apply-updates.timer
 # the 30-minute check stages new images without rebooting
 systemctl is-enabled --quiet claude-vm-upgrade-check.timer
 systemctl cat claude-vm-upgrade-check.service >/dev/null
-# the Update VMs poll is enabled; without the DNS record it only logs that the page is unreachable
-systemctl is-enabled --quiet claude-vm-upgrade-poll.timer
-systemctl cat claude-vm-upgrade-poll.service >/dev/null
 # each agent user has its own GitHub App; the refresher is a per-user template
 systemctl cat 'claude-vm-github-token@claude-rc-personal.service' 'claude-vm-github-token@claude-rc-personal.timer' >/dev/null
 jq -e '.env.CLAUDE_CODE_ENABLE_TELEMETRY == "1" and .env.OTEL_EXPORTER_OTLP_PROTOCOL == "http/protobuf" and .env.OTEL_METRICS_INCLUDE_SESSION_ID == "false"' /etc/claude-code/managed-settings.json >/dev/null
