@@ -284,17 +284,16 @@ accounts by tmpfiles.d (so they follow the image on upgrade).
 
 ## Usage telemetry
 
-Claude Code sends OpenTelemetry metrics to the OTLP endpoint of the cluster's VictoriaMetrics, tagged `environment=claude-vm`. Both agent
-users send. The settings are the `OTEL_*` entries of [managed-settings.json](../../system_files/claude-vm/etc/claude-code/managed-settings.json)
-and are the same as `claude-rc`'s in the cluster, except for the endpoint (the pod uses the in-cluster service) and the environment name. What each variable does, the metric names, the
-labels and the retention are described once, in
-[talos-gitops `k8s/apps/claude-system`](https://github.com/casperthygesen/talos-gitops/tree/main/k8s/apps/claude-system#usage-telemetry);
-change both places together.
+Claude Code sends OpenTelemetry metrics to an OTLP endpoint, tagged `environment=claude-vm`. Both agent users send. The settings
+are the `OTEL_*` entries of [managed-settings.json](../../system_files/claude-vm/etc/claude-code/managed-settings.json), except the
+endpoint: the image does not know it.
 
-- **Endpoint:** `http://otel.portableinfo.cloud/opentelemetry`, port 80: a Cloudflare A record to a private LAN address of the cluster.
-- **DNS:** the name must resolve to the private address through the VM's resolver. If that resolver filters private answers for public
+- **Endpoint:** `OTEL_EXPORTER_OTLP_ENDPOINT` comes from `/etc/claude-code/vm.env` (`KEY=value` lines), which the platform running the VM
+  writes at every boot with cloud-init. The remote-control units read it with `EnvironmentFile=`, login shells through
+  `/etc/profile.d/83-claude-vm-env.sh`. Without the file Claude Code has no endpoint and exports nothing useful.
+- **DNS:** the endpoint's name must resolve through the VM's resolver. If that resolver filters private answers for public
   names (DNS rebinding protection), exports fail with a DNS error in the Claude Code log.
-- **Auth:** none; the endpoint is LAN-only and the cluster's network policy limits who can reach it.
+- **Auth:** none; the endpoint is meant to be LAN-only.
 
 ## Containers run as a separate UID
 
