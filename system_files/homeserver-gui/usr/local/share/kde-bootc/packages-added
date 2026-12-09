@@ -27,8 +27,6 @@ kscreenlocker
 webkitgtk6.0
 # Filemanager (from Terra, see homeserver-gui.containerfile)
 luciole-nightly
-# Trash and network locations in luciole
-gvfs
 
 # startup / initramfs
 clevis
