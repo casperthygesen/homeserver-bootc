@@ -284,14 +284,14 @@ accounts by tmpfiles.d (so they follow the image on upgrade).
 
 ## Usage telemetry
 
-Claude Code sends OpenTelemetry metrics to the OTLP receiver of the cluster's Prometheus, tagged `environment=claude-vm`. Both agent
+Claude Code sends OpenTelemetry metrics to the OTLP endpoint of the cluster's VictoriaMetrics, tagged `environment=claude-vm`. Both agent
 users send. The settings are the `OTEL_*` entries of [managed-settings.json](../../system_files/claude-vm/etc/claude-code/managed-settings.json)
 and are the same as `claude-rc`'s in the cluster, except for the endpoint (the pod uses the in-cluster service) and the environment name. What each variable does, the metric names, the
 labels and the retention are described once, in
 [talos-gitops `k8s/apps/claude-system`](https://github.com/casperthygesen/talos-gitops/tree/main/k8s/apps/claude-system#usage-telemetry);
 change both places together.
 
-- **Endpoint:** `http://otel.portableinfo.cloud/api/v1/otlp`, port 80: a Cloudflare A record to a private LAN address of the cluster.
+- **Endpoint:** `http://otel.portableinfo.cloud/opentelemetry`, port 80: a Cloudflare A record to a private LAN address of the cluster.
 - **DNS:** the name must resolve to the private address through the VM's resolver. If that resolver filters private answers for public
   names (DNS rebinding protection), exports fail with a DNS error in the Claude Code log.
 - **Auth:** none; the endpoint is LAN-only and the cluster's network policy limits who can reach it.
