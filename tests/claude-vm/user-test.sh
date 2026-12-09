@@ -47,6 +47,9 @@ sudo -u claude -H bash -lc '
   podman run --rm mirror.gcr.io/library/hello-world
 '
 
+echo "--- DejaVu Sans is installed ---"
+test -f /usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf
+
 echo "--- playwright drives headless chromium ---"
 # the tests are piped over ssh, so write the script to a temp file the claude user can read: /tmp, not $TMPDIR, which a login
 # session points at the 0700 /run/user/<uid>

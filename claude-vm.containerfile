@@ -38,7 +38,7 @@ RUN dnf -y install --setopt=install_weak_deps=False \
         bash python3 python3-pip nodejs24 nodejs24-bin nodejs24-npm nodejs24-npm-bin nodejs24-full-i18n golang podman podman-remote podman-compose shadow-utils fuse-overlayfs acl \
         openssh-clients bubblewrap socat skopeo passt git-core gh jq yq ShellCheck yamllint make ripgrep tmux tree cloc qemu-guest-agent cloud-init \
         nftables dnsmasq \
-        chromium ffmpeg-free \
+        chromium ffmpeg-free dejavu-sans-fonts \
     && dnf clean all \
     && rm -f /etc/dnf/repos.override.d/50-mirror.repo
 
