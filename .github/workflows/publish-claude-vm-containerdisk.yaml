@@ -63,11 +63,19 @@ jobs:
           rootfs: xfs
           image: ${{ env.IMAGE }}:${{ inputs.tag }}
 
+      # Signs the pushed digest with the repository's cosign key, as build-bootc-image.yaml does (docs/signing.md)
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6 # renovate: datasource=github-releases depName=sigstore/cosign # keep the legacy signature format
+
       # KubeVirt containerDisk format: the disk at /disk/, owned by the qemu user (107)
       - name: Build and push the containerDisk
         env:
           TAG: ${{ inputs.tag }}
           DISK_PATH: ${{ steps.bib.outputs.output-path }}
+          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
+          COSIGN_PASSWORD: ""
         run: |
           set -euo pipefail
           ctx="$(mktemp -d)"
@@ -75,4 +83,16 @@ jobs:
           sudo chown "$(id -u):$(id -g)" "${ctx}/disk.qcow2"
           printf 'FROM scratch\nADD --chown=107:107 disk.qcow2 /disk/disk.qcow2\n' > "${ctx}/Containerfile"
           podman build -t "${DISK_IMAGE}:${TAG}" "${ctx}"
-          podman push "${DISK_IMAGE}:${TAG}"
+          podman push --digestfile "${ctx}/digest" "${DISK_IMAGE}:${TAG}"
+          digest="$(cat "${ctx}/digest")"
+          [[ "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for ${DISK_IMAGE}:${TAG}"; exit 1; }
+          [[ -n "${COSIGN_PRIVATE_KEY}" ]] || { echo "::error::SIGNING_SECRET is not set: the containerDisk cannot be signed"; exit 1; }
+          # the legacy signature format, as for the OS images: a `.sig` tag next to the disk, no transparency log
+          cosign sign --yes --key env://COSIGN_PRIVATE_KEY \
+            --tlog-upload=false \
+            --new-bundle-format=false \
+            --use-signing-config=false \
+            --registry-referrers-mode=legacy \
+            "${DISK_IMAGE}@${digest}"
+          cosign verify --key cosign.pub --new-bundle-format=false --insecure-ignore-tlog=true "${DISK_IMAGE}@${digest}" > /dev/null
+          echo "Signed \`${DISK_IMAGE}@${digest}\`" >> "${GITHUB_STEP_SUMMARY}"
