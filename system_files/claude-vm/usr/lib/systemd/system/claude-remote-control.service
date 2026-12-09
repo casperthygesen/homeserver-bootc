@@ -15,6 +15,8 @@ User=claude
 Group=claude
 WorkingDirectory=/var/home/claude/workspace
 Environment=HOME=/var/home/claude
+# the platform's settings for the VM (cloud-init writes it): the OTLP endpoint
+EnvironmentFile=-/etc/claude-code/vm.env
 Environment=DISABLE_AUTOUPDATER=1
 # the egress gateway signs GitHub with its own CA (claude-vm-egress-ca), and Node does not read the system store
 Environment=NODE_EXTRA_CA_CERTS=/etc/pki/ca-trust/source/anchors/claude-vm-egress-ca.pem

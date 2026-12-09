@@ -103,7 +103,6 @@
     "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
     "OTEL_METRICS_EXPORTER": "otlp",
     "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
-    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://otel.portableinfo.cloud/opentelemetry",
     "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE": "delta",
     "OTEL_RESOURCE_ATTRIBUTES": "environment=claude-vm",
     "OTEL_METRICS_INCLUDE_SESSION_ID": "false",
