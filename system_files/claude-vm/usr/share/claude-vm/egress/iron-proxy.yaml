@@ -35,6 +35,7 @@ transforms:
         - "*.docker.com"
         - "*.docker.io"
         - "*.docs.python.org"
+        - "*.europe-west4-docker.pkg.dev"
         - "*.fedoraproject.org"
         - "*.files.pythonhosted.org"
         - "*.fluxcd.io"
