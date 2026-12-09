@@ -161,7 +161,7 @@ extract "$FLUX_TGZ"
 "$BIN_DIR/flux" completion bash >"$COMPLETION_DIR/flux"
 
 log "Installing flux-schema"
-FLUX_SCHEMA_VERSION="v0.18.0" # renovate: datasource=github-releases depName=fluxcd/flux-schema
+FLUX_SCHEMA_VERSION="v0.18.1" # renovate: datasource=github-releases depName=fluxcd/flux-schema
 FLUX_SCHEMA_TGZ="$(tmp_name flux-schema "$FLUX_SCHEMA_VERSION" tar.gz)"
 download_if_missing_cmd "$FLUX_SCHEMA_TGZ" /ctx/build_files/github-release-url.sh fluxcd/flux-schema "flux-schema_${FLUX_SCHEMA_VERSION#v}_${MACHINE}_${PLATFORM_ARCH}.tar.gz" "$FLUX_SCHEMA_VERSION"
 # The release tarball is flat (LICENSE, README.md, flux-schema): stripping a component would drop the binary
