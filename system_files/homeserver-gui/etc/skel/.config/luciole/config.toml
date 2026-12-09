@@ -1,0 +1,16 @@
+# Local browsing only: network, recents, previews, archives and extra toolbar buttons are off.
+schema_version = 1
+
+[browser]
+terminal_command = "ghostty"
+single_window = true
+show_preview = false
+show_network = false
+show_recent = false
+remember_recent = false
+browse_archives = false
+calculate_folder_sizes = false
+show_view_switch = false
+show_sort_button = false
+operations_button = "busy"
+always_show_tab_bar = false

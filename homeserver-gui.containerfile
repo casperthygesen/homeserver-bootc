@@ -58,6 +58,12 @@ RUN dnf -y install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com
 RUN cat /usr/local/share/bootc/packages-added /usr/local/share/kde-bootc/packages-added | grep -vE '^#' | xargs -r dnf -y install --allowerasing --setopt install_weak_deps=false && \
     cat /usr/local/share/bootc/packages-removed /usr/local/share/kde-bootc/packages-removed | grep -vE '^#' | xargs -r dnf -y remove
 
+# Use luciole for Open/Save dialogs. Portal configs are selected as a whole, so start from Plasma's own file
+RUN mkdir -p /etc/xdg/xdg-desktop-portal && \
+    cp /usr/share/xdg-desktop-portal/kde-portals.conf /etc/xdg/xdg-desktop-portal/kde-portals.conf && \
+    sed -i '/^\[preferred\]/a org.freedesktop.impl.portal.FileChooser=luciole;kde' /etc/xdg/xdg-desktop-portal/kde-portals.conf && \
+    grep -q '^org.freedesktop.impl.portal.FileChooser=luciole;kde$' /etc/xdg/xdg-desktop-portal/kde-portals.conf
+
 # multimedia
 RUN dnf group install -y multimedia && \
   dnf swap -y 'ffmpeg-free' 'ffmpeg' --allowerasing && \
