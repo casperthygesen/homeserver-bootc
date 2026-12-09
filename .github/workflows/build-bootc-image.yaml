@@ -227,7 +227,8 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           # Layer cache in the cluster registry (zot), so every self-hosted runner starts warm. Everyone reads main's cache; main
-          # writes it, a pull request writes its own (pr-<number>) for its next runs. Hosted runners cannot reach zot.
+          # writes it, pull requests write one shared repository (the layer tags are content hashes, so pull requests share
+          # layers and zot expires it after 24 hours). Hosted runners cannot reach zot.
           # Two builds there: the "core" stage (no secrets) goes through the cache, then the final stage (secrets, labels)
           # is built on top of it without the cache, so no secret layer or per-run label reaches zot or breaks the cache keys.
           # Hosted runners, and containerfiles without a core stage, build the whole file at once, without a cache.
@@ -259,7 +260,7 @@ jobs:
             if [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
               cache_args+=(--cache-to "${cache}")
             elif [[ -n "${PR_NUMBER}" ]]; then
-              pr_cache="${BUILDCACHE_REGISTRY}/pr-${PR_NUMBER}/${IMAGE_NAME}"
+              pr_cache="${BUILDCACHE_REGISTRY}/pr/${IMAGE_NAME}"
               cache_args+=(--cache-from "${pr_cache}" --cache-to "${pr_cache}")
             fi
             sudo /usr/bin/buildah bud -f ${{ env.CONTAINERFILE }} \
