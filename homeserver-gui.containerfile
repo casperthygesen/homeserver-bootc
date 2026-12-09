@@ -52,6 +52,9 @@ RUN dnf -y install --setopt install_weak_deps=false rsync && \
   / && \
   rm -rf /tmp/system_files
 
+# Terra provides luciole (not in Fedora); terra-release installs the repo definition and its signing key
+RUN dnf -y install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release
+
 RUN cat /usr/local/share/bootc/packages-added /usr/local/share/kde-bootc/packages-added | grep -vE '^#' | xargs -r dnf -y install --allowerasing --setopt install_weak_deps=false && \
     cat /usr/local/share/bootc/packages-removed /usr/local/share/kde-bootc/packages-removed | grep -vE '^#' | xargs -r dnf -y remove
 
