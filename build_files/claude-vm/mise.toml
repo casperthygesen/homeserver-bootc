@@ -3,7 +3,7 @@
 # Renovate's mise manager keeps the versions current. kubectl: keep within one minor version of the cluster.
 [tools]
 "aqua:google/go-containerregistry" = "0.22.1" # crane
-hadolint = "2.15.1"
+hadolint = "2.16.1"
 actionlint = "1.7.12"
 shfmt = "3.15.0"
 kubectl = "1.37.3"
