@@ -6,7 +6,7 @@
 hadolint = "2.16.1"
 actionlint = "1.7.12"
 shfmt = "3.15.0"
-kubectl = "1.37.3"
+kubectl = "1.37.4"
 helm = "4.3.3"
 kustomize = "5.8.3"
 kubeconform = "0.8.0"
