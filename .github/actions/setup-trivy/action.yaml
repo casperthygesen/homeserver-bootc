@@ -4,6 +4,10 @@ inputs:
   trivy_version:
     description: 'TRIVY_VERSION'
     required: true
+  java_db:
+    description: 'Also download the Java DB (about 770 MB), which Trivy reads only for images that hold JAR files; the scans skip its update, so they fail without it'
+    required: false
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -57,27 +61,16 @@ runs:
       if: ${{ runner.environment == 'self-hosted' }}
       run: |
         mkdir -p $GITHUB_WORKSPACE/.cache/trivy/db
-        # The in-cluster zot cache occasionally answers with a stream INTERNAL_ERROR; fail fast and retry
-        # instead of hanging for a minute and failing the whole job.
-        for attempt in 1 2 3; do
-          timeout 30 oras pull ${ZOT_REGISTRY}/ghcr-cache/aquasecurity/trivy-db:2 && break
-          [ "$attempt" -lt 3 ] || { echo "::error::trivy-db pull from zot failed after $attempt attempts"; exit 1; }
-          echo "::warning::trivy-db pull attempt $attempt failed, retrying"
-          sleep $((attempt * 5))
-        done
+        # The timeout leaves room for a slow zot (its garbage collection)
+        timeout 180 oras pull ${ZOT_REGISTRY}/ghcr-cache/aquasecurity/trivy-db:2
         tar -xzf db.tar.gz -C $GITHUB_WORKSPACE/.cache/trivy/db
         rm db.tar.gz
 
     - name: Download and extract the Java DB
-      if: ${{ runner.environment == 'self-hosted' }}
+      if: ${{ runner.environment == 'self-hosted' && inputs.java_db == 'true' }}
       shell: bash
       run: |
         mkdir -p $GITHUB_WORKSPACE/.cache/trivy/java-db
-        for attempt in 1 2 3; do
-          timeout 30 oras pull ${ZOT_REGISTRY}/ghcr-cache/aquasecurity/trivy-java-db:1 && break
-          [ "$attempt" -lt 3 ] || { echo "::error::trivy-java-db pull from zot failed after $attempt attempts"; exit 1; }
-          echo "::warning::trivy-java-db pull attempt $attempt failed, retrying"
-          sleep $((attempt * 5))
-        done
+        timeout 180 oras pull ${ZOT_REGISTRY}/ghcr-cache/aquasecurity/trivy-java-db:1
         tar -xzf javadb.tar.gz -C $GITHUB_WORKSPACE/.cache/trivy/java-db
         rm javadb.tar.gz
