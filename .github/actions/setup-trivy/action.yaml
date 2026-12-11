@@ -4,6 +4,10 @@ inputs:
   trivy_version:
     description: 'TRIVY_VERSION'
     required: true
+  java_db:
+    description: 'Also download the Java DB (about 770 MB), which Trivy reads only for images that hold JAR files; the scans skip its update, so they fail without it'
+    required: false
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -57,31 +61,16 @@ runs:
       if: ${{ runner.environment == 'self-hosted' }}
       run: |
         mkdir -p $GITHUB_WORKSPACE/.cache/trivy/db
-        # The in-cluster zot cache occasionally answers with a stream INTERNAL_ERROR: retry instead of hanging. The timeout
-        # leaves room for a slow zot (its garbage collection); the Java DB blob alone is about 770 MB.
-        for attempt in 1 2 3; do
-          timeout 180 oras pull ${ZOT_REGISTRY}/ghcr-cache/aquasecurity/trivy-db:2 && break
-          [ "$attempt" -lt 3 ] || { echo "::error::trivy-db pull from zot failed after $attempt attempts"; exit 1; }
-          echo "::warning::trivy-db pull attempt $attempt failed, retrying"
-          sleep $((attempt * 5))
-        done
+        # The timeout leaves room for a slow zot (its garbage collection)
+        timeout 180 oras pull ${ZOT_REGISTRY}/ghcr-cache/aquasecurity/trivy-db:2
         tar -xzf db.tar.gz -C $GITHUB_WORKSPACE/.cache/trivy/db
         rm db.tar.gz
 
     - name: Download and extract the Java DB
-      if: ${{ runner.environment == 'self-hosted' }}
+      if: ${{ runner.environment == 'self-hosted' && inputs.java_db == 'true' }}
       shell: bash
       run: |
         mkdir -p $GITHUB_WORKSPACE/.cache/trivy/java-db
-        # Trivy reads the Java DB only when an image holds a JAR. Without it (the scans skip the update) that scan fails by itself,
-        # so a failed pull here is a warning, not a failed job.
-        pulled=false
-        for attempt in 1 2 3; do
-          if timeout 180 oras pull ${ZOT_REGISTRY}/ghcr-cache/aquasecurity/trivy-java-db:1; then pulled=true; break; fi
-          echo "::warning::trivy-java-db pull attempt $attempt failed"
-          sleep $((attempt * 5))
-        done
-        if [ "$pulled" = true ]; then
-          tar -xzf javadb.tar.gz -C $GITHUB_WORKSPACE/.cache/trivy/java-db
-          rm javadb.tar.gz
-        fi
+        timeout 180 oras pull ${ZOT_REGISTRY}/ghcr-cache/aquasecurity/trivy-java-db:1
+        tar -xzf javadb.tar.gz -C $GITHUB_WORKSPACE/.cache/trivy/java-db
+        rm javadb.tar.gz
