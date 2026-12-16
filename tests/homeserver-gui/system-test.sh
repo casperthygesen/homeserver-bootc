@@ -20,6 +20,15 @@ for s in $CORE_SERVICES; do
 done
 echo "✅ core services are OK"
 
+# virt-manager connects through this socket; an ordering cycle makes systemd drop it at boot
+systemctl is-active --quiet virtqemud.socket || {
+    echo "virtqemud.socket is not active"
+    sudo -n journalctl -b --no-pager | grep -E 'ordering cycle|virtqemud' || true
+    exit 1
+}
+sudo -n virsh -c qemu:///system list --all >/dev/null
+echo "✅ libvirt accepts connections"
+
 # rootless podman needs privileged newuidmap/newgidmap
 for f in /usr/bin/newuidmap /usr/bin/newgidmap; do
     [[ "$(stat -c '%u:%g %a' "$f")" == "0:0 4755" ]] || {
