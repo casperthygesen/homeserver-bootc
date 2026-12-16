@@ -5,8 +5,12 @@ Documentation=https://github.com/casperthygesen/homeserver-bootc/pull/1197
 # read-only on the host (restorecon fails), so label a copy under /var and bind-mount it over the original.
 # Remove once `setfiles -n -v` no longer reports /usr/bin/swtpm.
 ConditionPathExists=/usr/bin/swtpm
+# No default dependencies: they order a service after sockets.target, which is an ordering cycle with Before=*.socket
+# and makes systemd drop the libvirt socket.
+DefaultDependencies=no
 After=local-fs.target
-Before=virtqemud.service virtqemud.socket libvirtd.service libvirtd.socket
+Before=virtqemud.service virtqemud.socket libvirtd.service libvirtd.socket shutdown.target
+Conflicts=shutdown.target
 
 [Service]
 Type=oneshot
