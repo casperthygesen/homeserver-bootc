@@ -58,6 +58,22 @@ the same step a distribution package does ([upstream packaging notes](https://gi
 - **First login:** yami's autostart entry starts the shell and its first-run setup, which connects it to niri's config. Settings are per user, in `~/.config/yami`.
 - **Power profiles:** the image uses TLP (`tlp-pd`) and removes power-profiles-daemon, as the GUI image does.
 
+## Keeping local changes in git
+
+The image owns what it declares; anything else on a machine is not in git.
+
+| What | Where it is declared | After a local change |
+|---|---|---|
+| yami settings | `system_files/homeserver-yami/usr/share/yami-bootc/settings.json` | A declared key is re-applied at every boot, so a local change to it does not last. A key that is not declared stays on that machine only. |
+| niri workspaces, window rules, binds | `system_files/homeserver-yami/usr/share/yami-bootc/niri.kdl` | Lines in `~/.config/niri/config.kdl` stay on that machine only. |
+| System keymap, console font | `etc/X11/xorg.conf.d/00-keyboard.conf`, `build_files/yami/21-systemd.sh` | Image only. |
+
+To move a local change into git:
+
+1. List what differs from yami's defaults: `yami-shell config list | grep '^\*'`. Compare it with `settings.json`.
+2. Copy new or changed keys into `settings.json` (key to JSON value, as `yami-shell config get KEY` prints it). Put niri rules and binds in `niri.kdl`, with app ids from `niri msg windows`.
+3. Open a pull request, merge it, then `bootc upgrade` and reboot.
+
 ## CI
 
 The build jobs use the shared `ubuntu-latest` label like homeserver-gui (the runner VM or a GitHub-hosted runner, whichever takes the job; the repository variable `USE_VM_RUNNER=false` keeps them off the VM). The E2E test runs on a GitHub-hosted runner. A pull request builds it when it touches the yami paths or has the `yami` label.
