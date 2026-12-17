@@ -32,11 +32,10 @@ playerctl
 brightnessctl
 # yami-play loads libmpv at run time
 mpv-libs
-# yami-files: archives, devices, network shares and phones
+# yami-files: archives, devices and network shares
 bsdtar
 udisks2
 gvfs
-gvfs-mtp
 gvfs-smb
 gvfs-fuse
 # The shell's audio backend runs pactl and parec (device list, volume, visualizer)
