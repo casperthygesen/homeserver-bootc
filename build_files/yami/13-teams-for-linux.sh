@@ -6,6 +6,8 @@ set -ouex pipefail
 
 # Teams for Linux (https://github.com/IsmaelMartinez/teams-for-linux), an Electron wrapper of the Teams web client. Its release RPM is not
 # PGP-signed, so the download is checked against the SHA-512 that the same release publishes in latest-linux.yml.
+# The RPM has no SIZE tag (only LONGSIZE), which chunkah, the layer splitter of the image build, cannot read. The files are unpacked
+# without registering the package; its dependencies are in packages-added.
 TEAMS_FOR_LINUX_VERSION="v2.35.0" # renovate: datasource=github-releases depName=IsmaelMartinez/teams-for-linux
 
 base="https://github.com/IsmaelMartinez/teams-for-linux/releases/download/${TEAMS_FOR_LINUX_VERSION}"
@@ -21,7 +23,9 @@ test -n "$expected"
 actual="$(openssl dgst -sha512 -binary "$tmp/teams-for-linux.rpm" | base64 -w0)"
 test "$expected" = "$actual"
 
-dnf -y install "$tmp/teams-for-linux.rpm"
+(cd / && rpm2cpio "$tmp/teams-for-linux.rpm" | cpio -idm --quiet)
+# what the package's post-install script does that matters here (the sandbox uses user namespaces, so chrome-sandbox stays 0755)
+ln -sf /opt/teams-for-linux/teams-for-linux /usr/bin/teams-for-linux
 test -x /opt/teams-for-linux/teams-for-linux
 
 echo "::endgroup::"

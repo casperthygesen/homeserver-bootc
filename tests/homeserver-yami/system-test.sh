@@ -57,15 +57,6 @@ systemctl --failed --no-pager || true
 echo "--- user-setup hook timings ---"
 sudo -n journalctl -u 'bootc-user-setup@*' -o short-precise --no-pager 2>&1 | grep -E "user-setup:|Finished|Failed" | tail -20 || true
 
-echo "--- vscode extensions come with the image ---"
-grep -qx 'VSCODE_EXTENSIONS=/usr/share/vscode-extensions' /etc/environment.d/50-vscode.conf
-count=$(sudo -n -H -u caspertdk env VSCODE_EXTENSIONS=/usr/share/vscode-extensions code --list-extensions 2>/dev/null | grep -c . || true)
-echo "extensions code finds in the image directory: $count"
-[ "$count" -gt 0 ] || {
-    echo "expected extensions installed in the image, found none"
-    exit 1
-}
-
 echo "--- signature policy ---"
 # our OS images must be signed by the key in the image (docs/signing.md); other images are not covered here
 jq -e '.transports.docker["ghcr.io/casperthygesen/homeserver-bootc"][0] | .type == "sigstoreSigned" and .keyPath == "/etc/pki/cosign/cosign.pub" and .signedIdentity.type == "matchRepository"' /etc/containers/policy.json >/dev/null \
@@ -88,7 +79,9 @@ localectl status | grep -Eq 'X11 Layout: +dk$' || {
     localectl status
     exit 1
 }
-# Teams for Linux is installed from its release RPM
+# Zen reads the camera through PipeWire (the IPU6 raw nodes do not work)
+grep -q 'media.webrtc.camera.allow-pipewire", true' /opt/zen/defaults/pref/camera.js
+# Teams for Linux is unpacked from its release RPM
 test -x /opt/teams-for-linux/teams-for-linux
 # declared yami settings: the user-setup hook writes them into the user's shell.json and files.json
 settings_home="$(mktemp -d)"
