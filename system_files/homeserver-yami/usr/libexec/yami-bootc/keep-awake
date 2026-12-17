@@ -1,28 +1,14 @@
-#!/usr/bin/bash
-# Run by yami-bootc-keep-awake.service. `run` turns off yami's idle lock and screen-off timers and holds a logind inhibitor
-# against idle, sleep and the lid; `restore` (ExecStopPost) puts the timers back, so stopping the service is all it takes.
-set -euo pipefail
+#!/usr/bin/python3
+# Holds an org.freedesktop.ScreenSaver inhibit on niri until this process ends. niri then withholds its idle notifications, which
+# is what yami's lock and screen-off timers listen to. A logind inhibitor (systemd-inhibit) is not seen by niri, and the inhibit
+# is dropped when the connection closes, so this has to keep running.
+import signal
 
-saved="$XDG_RUNTIME_DIR/yami-keep-awake.env"
+from gi.repository import Gio, GLib
 
-case "${1:-}" in
-run)
-    echo "lock=$(yami-shell config get lockAfter) off=$(yami-shell config get screenOffAfter)" >"$saved"
-    yami-shell config set lockAfter 0 >/dev/null
-    yami-shell config set screenOffAfter 0 >/dev/null
-    notify-send -a "Keep awake" "Keep awake is on" "No lock, screen-off or sleep until you turn it off."
-    exec systemd-inhibit --what=idle:sleep:handle-lid-switch --who="Keep awake" --why="Keep awake is on" sleep infinity
-    ;;
-restore)
-    [ -f "$saved" ] || exit 0
-    read -r lock off <"$saved"
-    yami-shell config set lockAfter "${lock#lock=}" >/dev/null
-    yami-shell config set screenOffAfter "${off#off=}" >/dev/null
-    rm -f "$saved"
-    notify-send -a "Keep awake" "Keep awake is off" "Lock, screen-off and sleep work as usual."
-    ;;
-*)
-    echo "usage: keep-awake run|restore" >&2
-    exit 2
-    ;;
-esac
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+bus.call_sync(
+    "org.freedesktop.ScreenSaver", "/org/freedesktop/ScreenSaver", "org.freedesktop.ScreenSaver", "Inhibit",
+    GLib.Variant("(ss)", ("Keep awake", "Keep awake is on")), None, Gio.DBusCallFlags.NONE, -1, None,
+)
+signal.pause()
