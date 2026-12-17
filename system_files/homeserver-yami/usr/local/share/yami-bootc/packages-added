@@ -28,31 +28,17 @@ wl-clipboard
 cliphist
 playerctl
 brightnessctl
-ddcutil
-wlsunset
 # yami-play loads libmpv at run time
 mpv-libs
-# yami-files: thumbnails, archives, devices, network shares and phones
-ffmpegthumbnailer
+# yami-files: archives, devices, network shares and phones
 bsdtar
 udisks2
 gvfs
 gvfs-mtp
 gvfs-smb
-gvfs-nfs
 gvfs-fuse
-gvfs-afc
-gvfs-gphoto2
-# yami-shot: text and QR codes from a selection
-tesseract
-zbar
-# yami-connect
-fuse-sshfs
-pulseaudio-utils
-# One palette everywhere
+# Terminal, recoloured with the shell's palette
 kitty
-qt6ct
-adw-gtk3-theme
 # Seems like a default
 systemd-oomd-defaults
 

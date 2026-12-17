@@ -31,8 +31,8 @@ flowchart TD
   that order, so the yami tree wins. The Terra repository and luciole are not used, and neither is the KDE portal configuration.
 - **Packages:** `system_files/homeserver-yami/usr/local/share/yami-bootc/packages-added` and `packages-removed`. It is the GUI list without KDE
   (no Plasma, SDDM, KDE apps, kwallet or plasma-nm) and with niri, greetd, the commands the shell runs (grim, wl-clipboard, cliphist, playerctl,
-  brightnessctl, ddcutil, wlsunset), the libraries and tools of yami-files, yami-play and yami-shot (gvfs backends, mpv-libs, ffmpegthumbnailer, bsdtar,
-  tesseract, zbar) and kitty. Fonts, codecs, virtualization, network and hardware packages are the same as in the GUI image.
+  brightnessctl), mpv-libs for yami-play, the gvfs backends and bsdtar for yami-files, and kitty. Optional extras (DDC/CI brightness, night light, OCR and QR codes,
+  video thumbnails, GTK/Qt app theming, sshfs, iPhone and camera access) are left out; add them to the list when needed. Fonts, codecs, virtualization, network and hardware packages are the same as in the GUI image.
 - **Build scripts:** `build_files/yami/` runs the desktop-independent steps of `build_files/gui/` (keymap, system files, VS Code, Zed, trivy-scanner,
   harper-pad, yaml-schema-router, services, initramfs) and replaces the KDE-only one (KGlance). It then installs yami (`10-yami.sh`) and enables greetd.
   A change in `build_files/gui/` therefore rebuilds both GUI images.
