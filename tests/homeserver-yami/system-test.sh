@@ -149,6 +149,13 @@ cfg_home="$(mktemp -d)"
 HOME="$cfg_home" XDG_CONFIG_HOME="$cfg_home/.config" XDG_STATE_HOME="$cfg_home/.local/state" XDG_DATA_HOME="$cfg_home/.local/share" yami niri connect
 HOME="$cfg_home" XDG_CONFIG_HOME="$cfg_home/.config" niri validate
 rm -rf "$cfg_home"
+# the image's own niri settings (named workspaces, window rules, the Super bind) on top of yami's config
+inc_home="$(mktemp -d)"
+inc_env=(HOME="$inc_home" XDG_CONFIG_HOME="$inc_home/.config" XDG_STATE_HOME="$inc_home/.local/state" XDG_DATA_HOME="$inc_home/.local/share")
+env "${inc_env[@]}" bash /usr/share/bootc/user-setup.hooks.d/14-yami-niri-include.sh
+grep -qF 'include optional=true "/usr/share/yami-bootc/niri.kdl"' "$inc_home/.config/niri/config.kdl"
+env "${inc_env[@]}" niri validate
+rm -rf "$inc_home"
 # the file dialog of every app is yami-files
 grep -qx 'inode/directory=yami-files.desktop' /etc/xdg/mimeapps.list
 test -e /usr/share/xdg-desktop-portal/portals/yami.portal
