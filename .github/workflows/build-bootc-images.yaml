@@ -73,12 +73,11 @@ jobs:
               # shared build inputs: they have always rebuilt the default image only
               - 'tests/*.sh'
               # only the actions the image build runs; the scan/test ones (trivy, qemu, screenshot, ...) must not
-              # rebuild and release an unchanged image
-              - '.github/actions/set-image-vars/**'
+              # rebuild and release an unchanged image. set-image-vars and the build workflows are left out: they
+              # carry the settings of every image, so a change for one image must not rebuild this one
               - '.github/actions/prepare-podman/**'
               - '.github/actions/push-image/**'
               - '.github/actions/build-cleanup/**'
-              - '.github/workflows/build-bootc-image*.yaml'
               - '!**/*.md' # docs never change an image
             homeserver-gui:
               - 'system_files/homeserver-gui/**'
