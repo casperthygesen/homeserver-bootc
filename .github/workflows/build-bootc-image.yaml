@@ -496,6 +496,14 @@ jobs:
         with:
           trivy_version: ${{ env.TRIVY_VERSION }}
 
+      # Trivy's layer cache (the results per layer) outlives the job in ~/.cache of the runner VM, so a scan analyzes only layers it has
+      # not seen; the database stays in the workspace and is downloaded for every job.
+      - name: Keep Trivy's layer cache across jobs
+        if: ${{ runner.environment == 'self-hosted' }}
+        run: |
+          mkdir -p /home/runner/.cache/trivy-fanal "$GITHUB_WORKSPACE/.cache/trivy"
+          ln -sfn /home/runner/.cache/trivy-fanal "$GITHUB_WORKSPACE/.cache/trivy/fanal"
+
       # A new image has no published :latest yet, so there is nothing to diff against until its first release.
       - name: Check for a published baseline (:latest)
         id: baseline
