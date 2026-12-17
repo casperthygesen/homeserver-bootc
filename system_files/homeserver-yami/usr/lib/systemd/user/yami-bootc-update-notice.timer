@@ -1,10 +1,11 @@
 [Unit]
 Description=Check for a staged OS update
 ConditionPathExists=/run/ostree-booted
+PartOf=graphical-session.target
 
 [Timer]
-OnStartupSec=2min
+OnActiveSec=2min
 OnUnitActiveSec=30min
 
 [Install]
-WantedBy=timers.target
+WantedBy=graphical-session.target

@@ -10,6 +10,7 @@ workspace "code"
 // 1: the browser, maximized
 window-rule {
     match app-id=r#"^zen$"#
+    exclude title=r#"^Picture-in-Picture$"#
     open-on-workspace "web"
     open-floating false
     open-maximized true
