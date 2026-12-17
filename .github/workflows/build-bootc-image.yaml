@@ -290,6 +290,12 @@ jobs:
             ${{ env.CONTEXT }}
           bash .github/scripts/disk-report.sh "final build"
 
+      # Which layers the build wrote (the final stage installs the packages that need secrets and so cannot use the layer cache)
+      - name: Layer sizes of the build
+        if: ${{ runner.environment == 'self-hosted' }}
+        run: |
+          sudo podman history --format '{{.Size}}\t{{.CreatedBy}}' "localhost/${IMAGE_NAME}:${DOCKER_TAG}" | cut -c1-160 | head -12
+
       - name: Extract previous manifest
         run: |
           # The previous revision label is read from this to build the changelog
