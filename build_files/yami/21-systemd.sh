@@ -13,3 +13,6 @@ systemctl enable greetd.service
 # vconsole.conf already holds KEYMAP=dk from the GUI scripts.
 echo "FONT=ter-v32n" >> /etc/vconsole.conf
 test -f /usr/lib/kbd/consolefonts/ter-v32n.psf.gz
+
+# Notify the user when the nightly upgrade has staged an image (marker written by yami-bootc/note-staged-update, see bootc-fetch-apply-updates.service.d)
+systemctl --global enable yami-bootc-update-notice.path yami-bootc-update-notice.service
