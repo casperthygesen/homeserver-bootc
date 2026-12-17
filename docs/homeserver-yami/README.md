@@ -55,6 +55,7 @@ the same step a distribution package does ([upstream packaging notes](https://gi
   no stream curtain; everything else works on stock niri.
 - **Declared settings:** `/usr/share/yami-bootc/settings.json` lists yami settings (key to JSON value, keys as in `yami-shell config list`). The user-setup hook `13-yami-settings.sh` applies them to `~/.config/yami/shell.json` at every boot with `yami-shell config set`, so a declared key follows the image and a change to it in yami's settings does not last. Every other key stays the user's. The system keymap (`/etc/X11/xorg.conf.d/00-keyboard.conf`, `/etc/vconsole.conf`) is declared in the image the same way.
 - **Image-owned niri settings:** `/usr/share/yami-bootc/niri.kdl` (named workspaces `web`, `term`, `code` with window rules for Zen, ghostty and Zed). The user-setup hook `14-yami-niri-include.sh` includes it in `~/.config/niri/config.kdl` right after yami's include line, so it wins over yami's look and anything the user writes below still wins over it.
+- **Launcher entries:** "OS upgrade (bootc)" and "OS status (bootc)" (`/usr/share/applications/yami-bootc-*.desktop`) open ghostty and run `sudo bootc upgrade` or `sudo bootc status` there, so they show up in yami's app launcher.
 - **First login:** yami's autostart entry starts the shell and its first-run setup, which connects it to niri's config. Settings are per user, in `~/.config/yami`.
 - **Power profiles:** the image uses TLP (`tlp-pd`) and removes power-profiles-daemon, as the GUI image does.
 

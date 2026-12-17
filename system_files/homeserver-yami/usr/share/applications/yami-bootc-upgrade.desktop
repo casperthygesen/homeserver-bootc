@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OS upgrade (bootc)
+Comment=Fetch and stage the latest OS image; reboot to apply it
+Exec=ghostty --wait-after-command=true -e sudo bootc upgrade
+Icon=system-software-update
+Terminal=false
+Categories=System;
+Keywords=bootc;upgrade;update;os;image;
