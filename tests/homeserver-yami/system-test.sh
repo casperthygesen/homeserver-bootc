@@ -104,7 +104,7 @@ rm -rf "$settings_home"
 # the image owns the updates: the mark that turns the in-app updater off must be there
 test -e /usr/share/yami/package-managed
 yami-shell --version
-# the login screen is tuigreet; yami's own graphical greeter is not part of the image
+# no phone integration
 ! command -v yami-connect >/dev/null || {
     echo "yami-connect (phone link) is installed"
     exit 1
@@ -113,6 +113,7 @@ yami-shell --version
     echo "gvfs-mtp (phone file transfer) is installed"
     exit 1
 }
+# the login screen is tuigreet; yami's own graphical greeter is not part of the image
 ! command -v yami-greet >/dev/null || {
     echo "yami-greet is installed"
     exit 1
