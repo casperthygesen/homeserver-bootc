@@ -5,7 +5,7 @@
 // Three named workspaces, in this order (Mod+1, Mod+2, Mod+3)
 workspace "web"
 workspace "term"
-workspace "code"
+workspace "chat"
 
 // 1: the browser, maximized
 window-rule {
@@ -27,16 +27,19 @@ window-rule {
     default-column-width { proportion 0.5; }
 }
 
-// 3: the editor, maximized
+// 3: Teams for Linux, maximized; it starts with the session
+spawn-at-startup "teams-for-linux"
+
 window-rule {
-    match app-id=r#"^dev\.zed\.Zed$"#
-    open-on-workspace "code"
+    match app-id=r#"^teams-for-linux$"#
+    open-on-workspace "chat"
     open-floating false
     open-maximized true
 }
 
 // Other apps: stay in the tiling layout. btop is a ghostty window and follows the terminal rule above.
 window-rule {
+    match app-id=r#"^dev\.zed\.Zed$"#
     match app-id=r#"^io\.github\.casperthygesen\.harper-pad$"#
     match app-id=r#"^io\.github\.cthtrifork\.trivy-scanner$"#
     open-floating false
