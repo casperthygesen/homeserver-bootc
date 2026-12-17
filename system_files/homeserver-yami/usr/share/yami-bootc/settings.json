@@ -19,5 +19,6 @@
   "barCenter": ["clock"],
   "barRight": ["vol", "bat", "cpu", "ram"],
   "kbLayout": "dk",
-  "kbSwitch": ""
+  "kbSwitch": "",
+  "updateCheck": false
 }

@@ -1,0 +1,17 @@
+#!/usr/bin/python3
+# Holds an org.freedesktop.ScreenSaver inhibit on niri until this process ends. niri then withholds its idle notifications, which
+# is what yami's lock and screen-off timers listen to. A logind inhibitor (systemd-inhibit) is not seen by niri, and the inhibit
+# is dropped when the connection closes, so this has to keep running.
+import signal
+import subprocess
+
+from gi.repository import Gio, GLib
+
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+bus.call_sync(
+    "org.freedesktop.ScreenSaver", "/org/freedesktop/ScreenSaver", "org.freedesktop.ScreenSaver", "Inhibit",
+    GLib.Variant("(ss)", ("Keep awake", "Keep awake is on")), None, Gio.DBusCallFlags.NONE, -1, None,
+)
+# only now is it on; a notification that cannot be shown does not matter
+subprocess.run(["notify-send", "-a", "Keep awake", "Keep awake is on", "No lock, screen-off or sleep until you turn it off."], check=False)
+signal.pause()

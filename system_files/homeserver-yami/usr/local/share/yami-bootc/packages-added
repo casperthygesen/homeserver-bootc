@@ -32,6 +32,8 @@ playerctl
 brightnessctl
 # yami-play loads libmpv at run time
 mpv-libs
+# keep-awake holds niri's ScreenSaver inhibit over D-Bus
+python3-gobject-base
 # yami-files: archives, devices and network shares
 bsdtar
 udisks2
