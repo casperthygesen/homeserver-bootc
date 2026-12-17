@@ -63,6 +63,9 @@ plymouth-theme-spinner
 # GPU userspace: niri needs working GL (Intel Iris Xe on the laptop, virtio-gpu in QEMU) and VA-API video decoding
 mesa-dri-drivers
 mesa-libEGL
+# Vulkan for Zed (wgpu); the KDE image gets these through its desktop packages
+mesa-vulkan-drivers
+vulkan-loader
 libva-intel-media-driver
 
 # media codecs
