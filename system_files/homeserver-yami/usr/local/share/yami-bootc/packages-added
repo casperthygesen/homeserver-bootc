@@ -17,11 +17,12 @@ tuigreet
 # The shell and its modules link against these
 libxkbcommon
 polkit
-# Portals: yami's own file dialog and screen-share picker sit next to these
+# Portals and secrets: yami's own file dialog and screen-share picker sit next to these
 xdg-desktop-portal
 xdg-desktop-portal-gnome
 xdg-desktop-portal-gtk
 gnome-keyring
+# GPG and ssh passphrase prompts
 pinentry-gnome3
 # Commands the shell runs
 grim
