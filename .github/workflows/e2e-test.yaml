@@ -59,7 +59,7 @@ jobs:
     concurrency:
       group: e2e-${{ inputs.image }}-pr-${{ github.event.pull_request.number }}
       cancel-in-progress: true
-    # homeserver-gui and homeserver-yami have their own runner due to disksize requirements
+    # homeserver-gui has its own runner due to disksize requirements
     # pinned to 24.04: bootc-image-builder used to fail mounting containers-storage on ubuntu-latest (not re-checked with bootc install)
     runs-on: ${{ inputs.image == 'homeserver-gui' && vars.USE_VM_RUNNER != 'false' && 'arc-homeserver-bootc-build' || 'ubuntu-24.04' }}
     continue-on-error: false

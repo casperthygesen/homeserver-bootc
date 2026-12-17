@@ -58,7 +58,7 @@ the same step a distribution package does ([upstream packaging notes](https://gi
 
 ## CI
 
-Built and tested on the `arc-homeserver-bootc-build` runner like homeserver-gui. A pull request builds it when it touches the yami paths or has the `yami` label.
+Built and tested on GitHub-hosted runners, unlike homeserver-gui, which needs the private `arc-homeserver-bootc-build` runner for its disk size. A pull request builds it when it touches the yami paths or has the `yami` label.
 Local builds work as in [homeserver](../homeserver/README.md#local-build-test) with `-f homeserver-yami.containerfile`.
 
 ## Tests

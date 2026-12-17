@@ -168,8 +168,8 @@ jobs:
           if [ "$FORCE" == "true" ]; then
             IMAGES='["homeserver","homeserver-gui","homeserver-yami","claude-vm"]'
           fi
-          # Opt-in for the other images on a PR: label it `gui` or `yami` (the large images, built on the self-hosted runner)
-          # or `vm` (claude-vm)
+          # Opt-in for the other images on a PR: label it `gui` (the large image, built on the self-hosted runner),
+          # `yami` (homeserver-yami, built on a hosted runner) or `vm` (claude-vm)
           if [ "$EVENT_NAME" == "pull_request" ]; then
             for opt in gui:homeserver-gui yami:homeserver-yami vm:claude-vm; do
               if jq -e --arg l "${opt%%:*}" 'index($l)' <<< "$PR_LABELS" > /dev/null; then
