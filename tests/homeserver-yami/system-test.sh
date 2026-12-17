@@ -80,6 +80,12 @@ for b in niri xwayland-satellite greetd tuigreet niri-session yami yami-shell ya
         exit 1
     }
 done
+# niri takes its layout from the system keymap (localectl) when yami's kbLayout is empty
+localectl status | grep -Eq 'X11 Layout: +dk$' || {
+    echo "system X11 layout is not dk:"
+    localectl status
+    exit 1
+}
 # the image owns the updates: the mark that turns the in-app updater off must be there
 test -e /usr/share/yami/package-managed
 yami-shell --version
