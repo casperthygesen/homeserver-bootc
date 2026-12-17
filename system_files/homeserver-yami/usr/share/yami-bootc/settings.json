@@ -7,6 +7,8 @@
   "fontUi": "sans",
   "stacking": false,
   "winGap": 10,
+  "winBorder": 3,
+  "focusFollowsMouse": false,
   "dock": false,
   "barLeft": ["workspaces"],
   "barCenter": ["clock"],
