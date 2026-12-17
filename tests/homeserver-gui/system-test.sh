@@ -54,6 +54,12 @@ echo "--- 15 slowest units ---"
 systemd-analyze blame --no-pager | head -15 || true
 echo "--- failed units ---"
 systemctl --failed --no-pager || true
+# Why each unit failed. efi.automount fails in QEMU because the BIOS boot makes systemd-gpt-auto-generator mount the ESP
+# at /efi; the reason it cannot start is what this shows.
+for unit in $(systemctl --failed --no-legend --plain | awk '{print $1}'); do
+    systemctl status "$unit" --no-pager -l || true
+    sudo -n journalctl -b -u "$unit" --no-pager 2>&1 | tail -n 20 || true
+done
 echo "--- user-setup hook timings ---"
 sudo -n journalctl -u 'bootc-user-setup@*' -o short-precise --no-pager 2>&1 | grep -E "user-setup:|Finished|Failed" | tail -20 || true
 
