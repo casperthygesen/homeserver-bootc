@@ -54,7 +54,7 @@ flowchart TD
 
 ## CI
 
-Builds and E2E run on the `arc-homeserver-bootc-build` runner because of disk size, and rechunking (chunkah) uses the same 128 layers.
+Builds and E2E run on the runner VM (labels `ubuntu-latest` and `arc-homeserver-bootc-build`; the repository variable `USE_VM_RUNNER=false` moves them to GitHub-hosted runners) because of disk size, and rechunking (chunkah) uses the same 128 layers.
 Local builds work as in [homeserver](../homeserver/README.md#local-build-test) with `-f homeserver-gui.containerfile`.
 
 ## Tests
