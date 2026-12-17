@@ -10,11 +10,6 @@ on:
         description: "Image to build (homeserver|homeserver-gui|claude-vm)"
         required: true
         type: string
-      hosted_runners:
-        description: "Use GitHub-hosted runners for homeserver-gui instead of the private arc-homeserver-bootc-build runner"
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read
@@ -32,9 +27,9 @@ env:
 jobs:
   build-bootc-image:
     name: Build image ${{ inputs.image }}
-    runs-on: ${{ inputs.image == 'homeserver-gui' && !inputs.hosted_runners && 'arc-homeserver-bootc-build' || 'ubuntu-latest' }}
-    #runs-on: arc-homeserver-bootc-build
-    #runs-on: ubuntu-latest
+    # `ubuntu-latest` is also a label of the runner VM (bootc-homeserver-runner-vm in talos-gitops), so the GUI job runs on the VM or on a GitHub-hosted
+    # runner, whichever takes it first; the repository variable USE_VM_RUNNER=false keeps it off the VM. Every other job pins a label the VM does not carry.
+    runs-on: ${{ inputs.image == 'homeserver-gui' && vars.USE_VM_RUNNER != 'false' && 'ubuntu-latest' || 'ubuntu-26.04' }}
     continue-on-error: false
     environment: ${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}
     timeout-minutes: 90
@@ -426,8 +421,7 @@ jobs:
 
   run-on-pr:
     name: "Run on PR: ${{ inputs.image }}"
-    runs-on: ${{ inputs.image == 'homeserver-gui' && !inputs.hosted_runners && 'arc-homeserver-bootc-build' || 'ubuntu-latest' }}
-    #runs-on: 'arc-homeserver-bootc-build'
+    runs-on: ${{ inputs.image == 'homeserver-gui' && vars.USE_VM_RUNNER != 'false' && 'ubuntu-latest' || 'ubuntu-26.04' }}
     needs:
       - build-bootc-image
     if: ${{ github.event_name == 'pull_request' }}
@@ -495,8 +489,12 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # The runner VM scans and inspects the images in the registries (zot for the PR image, ghcr.io for :latest): a local copy
+      # The runner VM scans and inspects the images in the registries (zot or ghcr.io for the PR image, ghcr.io for :latest): a local copy
       # costs about 24 GiB of writes, and Trivy exports it once more for every scan.
+      - name: Locate the PR image
+        if: ${{ runner.environment == 'self-hosted' }}
+        uses: ./.github/actions/pr-image-ref
+
       - name: Load ${{ env.IMAGE_NAME }}:${{ env.DOCKER_TAG }}
         if: ${{ runner.environment != 'self-hosted' }}
         uses: ./.github/actions/load-image
@@ -512,12 +510,12 @@ jobs:
           TRIVY_CACHE_DIR: ${{ github.workspace }}/.cache/trivy
           # Trivy exports the image through the podman socket into its temp directory; /tmp of the runner VM is a tmpfs, too small for the GUI image
           TMPDIR: ${{ runner.temp }}
+          # the registry login for the copy on ghcr.io (zot takes none)
+          TRIVY_USERNAME: ${{ startsWith(env.PR_IMAGE_REF, 'ghcr.io') && github.actor || '' }}
+          TRIVY_PASSWORD: ${{ startsWith(env.PR_IMAGE_REF, 'ghcr.io') && secrets.GITHUB_TOKEN || '' }}
         run: | #sh
-          # the PR image is in zot (push-image), readable without a client certificate
           ref="$LOCAL_PR_IMAGE"; src=()
-          if [[ "$RUNNER_ENVIRONMENT" == self-hosted ]]; then
-            ref="${ZOT_REGISTRY}/pr/${IMAGE_NAME}:${DOCKER_TAG}"; src=(--image-src remote)
-          fi
+          if [[ "$RUNNER_ENVIRONMENT" == self-hosted ]]; then ref="$PR_IMAGE_REF"; src=(--image-src remote); fi
           # timeout: the default 5m is too short for the large GUI image on a cold runner
           trivy image "${src[@]}" --scanners vuln --ignore-unfixed --timeout 15m --format json \
             --output "$GITHUB_WORKSPACE/current_trivy.json" "$ref"
@@ -605,7 +603,6 @@ jobs:
     uses: ./.github/workflows/e2e-test.yaml
     with:
       image: ${{ inputs.image }}
-      hosted_runners: ${{ inputs.hosted_runners }}
     secrets: inherit
     # the called jobs can only narrow these
     permissions:
@@ -617,7 +614,7 @@ jobs:
   push-latest:
     name: "Push and sign latest tag for: ${{ inputs.image }}"
     if: ${{ github.event_name != 'pull_request' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     needs:
       - build-bootc-image

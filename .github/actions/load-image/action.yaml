@@ -35,7 +35,11 @@ runs:
           ${{ env.IMAGE_FULL }}:${{ env.DOCKER_TAG }} \
           ${{ env.LOCAL_PR_IMAGE }}
 
-    - name: Load PR image from cache registry
+    - name: Locate the PR image
+      if: ${{ runner.environment == 'self-hosted' }}
+      uses: ./.github/actions/pr-image-ref
+
+    - name: Load PR image from the registry nearest to the runner
       if: ${{ runner.environment == 'self-hosted' }}
       shell: bash
       run: |
@@ -43,16 +47,10 @@ runs:
           $PODMAN pull -q ${{ env.IMAGE_FULL }}:latest
         fi
 
-        $PODMAN pull -q \
-          ${ZOT_REGISTRY}/pr/${{ env.IMAGE_NAME }}:${{ env.DOCKER_TAG }}
+        $PODMAN pull -q "$PR_IMAGE_REF"
 
-        $PODMAN tag \
-          ${ZOT_REGISTRY}/pr/${{ env.IMAGE_NAME }}:${{ env.DOCKER_TAG }} \
-          ${{ env.LOCAL_PR_IMAGE }}
-
-        $PODMAN tag \
-          ${ZOT_REGISTRY}/pr/${{ env.IMAGE_NAME }}:${{ env.DOCKER_TAG }} \
-          ${{ env.IMAGE_FULL }}:${{ env.DOCKER_TAG }}
+        $PODMAN tag "$PR_IMAGE_REF" ${{ env.LOCAL_PR_IMAGE }}
+        $PODMAN tag "$PR_IMAGE_REF" ${{ env.IMAGE_FULL }}:${{ env.DOCKER_TAG }}
 
     - name: List images
       shell: bash
