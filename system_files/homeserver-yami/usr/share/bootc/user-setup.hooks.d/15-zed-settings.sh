@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
-set -uo pipefail
+set -euo pipefail
 
 # Zed starts with an empty editor instead of reopening the last session, so the session autostart on the code workspace (niri.kdl) does
-# not load a project. Every other key in the user's settings.json stays as it is. jq cannot read comments or trailing commas: a file with
-# them is left untouched and the hook fails.
+# not load a project. settings.json is JSON with comments and trailing commas, which jq cannot read, so it is edited as text. Every other
+# key stays as it is.
 file="${XDG_CONFIG_HOME:-$HOME/.config}/zed/settings.json"
+key="restore_on_startup"
+value="empty_tab"
 
 mkdir -p "$(dirname "$file")"
 [ -s "$file" ] || echo '{}' >"$file"
-tmp="$(mktemp "$file.XXXXXX")" || exit 1
-if jq '.restore_on_startup = "empty_tab"' "$file" >"$tmp" && chmod --reference="$file" "$tmp" && mv "$tmp" "$file"; then
-    exit 0
+
+if grep -Eq "\"$key\"[[:space:]]*:" "$file"; then
+    # replace the value of the existing key
+    sed -i -E "s/(\"$key\"[[:space:]]*:[[:space:]]*)\"[^\"]*\"/\1\"$value\"/" "$file"
+else
+    # add the key after the first line that opens the top-level object
+    sed -i -E "0,/^[[:space:]]*\{/s//&\n  \"$key\": \"$value\",/" "$file"
 fi
-rm -f "$tmp"
-echo "could not set restore_on_startup in $file" >&2
-exit 1
