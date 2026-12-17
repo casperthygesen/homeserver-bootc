@@ -518,6 +518,8 @@ jobs:
           TRIVY_SKIP_DB_UPDATE: true
           TRIVY_SKIP_JAVA_DB_UPDATE: true
           TRIVY_CACHE_DIR: ${{ github.workspace }}/.cache/trivy
+          # Trivy exports the image through the podman socket into its temp directory; /tmp of the runner VM is a tmpfs, too small for the GUI image
+          TMPDIR: ${{ runner.temp }}
         run: | #sh
           # timeout: the default 5m is too short for the large GUI image on a cold runner
           trivy image --scanners vuln --ignore-unfixed --timeout 15m --format json \
@@ -530,6 +532,7 @@ jobs:
           TRIVY_SKIP_DB_UPDATE: true
           TRIVY_SKIP_JAVA_DB_UPDATE: true
           TRIVY_CACHE_DIR: ${{ github.workspace }}/.cache/trivy
+          TMPDIR: ${{ runner.temp }}
         run: | #sh
           trivy image --scanners vuln --ignore-unfixed --timeout 15m --format json \
             --output "$GITHUB_WORKSPACE/latest_trivy.json" "${IMAGE_FULL}:latest"
