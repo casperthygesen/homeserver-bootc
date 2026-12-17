@@ -40,6 +40,10 @@ gvfs-smb
 gvfs-fuse
 # The shell's audio backend runs pactl and parec (device list, volume, visualizer)
 pulseaudio-utils
+# GTK and Qt theming: yami recolours GTK apps on top of adw-gtk3 (virt-manager, GTK 3) and Qt apps through qt6ct
+adw-gtk3-theme
+adwaita-icon-theme
+qt6ct
 # Terminal (from the ghostty COPR of the GUI image)
 ghostty
 # Large console font for the tuigreet login on high-resolution panels
