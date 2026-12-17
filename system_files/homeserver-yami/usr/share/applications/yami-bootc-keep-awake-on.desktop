@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Keep awake: on
+Comment=No lock, screen-off or sleep until turned off (meetings)
+Exec=systemctl --user start yami-bootc-keep-awake.service
+Icon=weather-clear
+Terminal=false
+Categories=System;
+Keywords=awake;caffeine;sleep;lock;meeting;presentation;inhibit;
