@@ -81,6 +81,8 @@ localectl status | grep -Eq 'X11 Layout: +dk$' || {
 }
 # Zen reads the camera through PipeWire (the IPU6 raw nodes do not work)
 grep -q 'media.webrtc.camera.allow-pipewire", true' /opt/zen/defaults/pref/camera.js
+# Teams for Linux is unpacked from its release tarball
+test -x /opt/teams-for-linux/teams-for-linux
 # declared yami settings: the user-setup hook writes them into the user's shell.json and files.json
 settings_home="$(mktemp -d)"
 # a leftover desk-mode state file must not float new windows

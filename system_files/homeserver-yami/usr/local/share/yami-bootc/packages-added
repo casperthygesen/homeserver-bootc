@@ -151,3 +151,11 @@ intel-vsc-firmware
 pipewire-plugin-libcamera
 libcamera-ipa
 libcamera-tools
+# Teams for Linux (Electron) runtime libraries
+at-spi2-core
+gtk3
+libXScrnSaver
+libXtst
+libnotify
+nss
+xdg-utils

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Teams for Linux
+Comment=Microsoft Teams client
+Exec=/usr/bin/teams-for-linux %U
+Icon=teams-for-linux
+Terminal=false
+Type=Application
+Categories=Network;InstantMessaging;Chat;
+StartupWMClass=teams-for-linux
+MimeType=x-scheme-handler/msteams;
