@@ -100,6 +100,7 @@ cfg_env=(HOME="$cfg_home" XDG_CONFIG_HOME="$cfg_home/.config" XDG_STATE_HOME="$c
 env "${cfg_env[@]}" yami niri connect
 env "${cfg_env[@]}" niri validate
 env "${cfg_env[@]}" bash /usr/share/bootc/user-setup.hooks.d/14-yami-niri-include.sh
+grep -qF 'include optional=true "/usr/share/yami-bootc/niri.kdl"' "$cfg_home/.config/niri/config.kdl"
 env "${cfg_env[@]}" niri validate
 rm -rf "$cfg_home"
 # the staged-update notifier runs (nothing is staged in the test VM)

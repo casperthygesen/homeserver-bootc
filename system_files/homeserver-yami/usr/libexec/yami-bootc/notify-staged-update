@@ -1,13 +1,15 @@
 #!/usr/bin/bash
 # Run by yami-bootc-update-notice.timer. `ostree admin status` needs no root and is instant (bootc status needs root and is slow);
-# it marks an image that waits for the next boot as (staged). The marker lives in the runtime dir, so it notifies once per login.
+# it marks an image that waits for the next boot as (staged) or (pending). The marker in the runtime dir holds the deployment last
+# announced, so each new one is announced once per login.
 set -euo pipefail
 
 notified="$XDG_RUNTIME_DIR/yami-bootc-update-notified"
-[ -e "$notified" ] && exit 0
 
 status="$(ostree admin status)"
-[[ $status == *"(staged)"* ]] || exit 0
+deployment="$(grep -m1 -E '\((staged|pending)\)' <<<"$status" || true)"
+[ -n "$deployment" ] || exit 0
+[ "$(cat "$notified" 2>/dev/null || true)" = "$deployment" ] && exit 0
 
 notify-send -a "OS update" "OS update staged" "Reboot to apply it."
-touch "$notified"
+echo "$deployment" >"$notified"
