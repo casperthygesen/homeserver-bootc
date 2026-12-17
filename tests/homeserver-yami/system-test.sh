@@ -93,6 +93,14 @@ localectl status | grep -Eq 'X11 Layout: +dk$' || {
     localectl status
     exit 1
 }
+# declared yami settings: the user-setup hook writes them into the user's shell.json
+settings_home="$(mktemp -d)"
+HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" bash /usr/share/bootc/user-setup.hooks.d/13-yami-settings.sh
+[ "$(HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" yami-shell config get kbLayout)" = '"dk"' ] || {
+    echo "the declared kbLayout did not reach shell.json"
+    exit 1
+}
+rm -rf "$settings_home"
 # the image owns the updates: the mark that turns the in-app updater off must be there
 test -e /usr/share/yami/package-managed
 yami-shell --version
