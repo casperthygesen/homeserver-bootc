@@ -19,7 +19,6 @@ runs:
   using: "composite"
   steps:
     - name: Push to Container registry
-      if: ${{ runner.environment != 'self-hosted' || github.ref == 'refs/heads/main' || contains(github.event.pull_request.labels.*.name, 'push') }}
       id: push-to-ghcr
       shell: bash
       run: | #sh
@@ -56,6 +55,7 @@ runs:
         TAGS: ${{ inputs.additional_tags }}
         SOURCE: ${{ inputs.source_ref }}
 
+    # the runner VM also keeps a copy next to it, which its later jobs read instead of ghcr.io
     - name: Push to cache registry
       if: ${{ runner.environment == 'self-hosted' && github.event_name == 'pull_request' }}
       shell: bash

@@ -489,8 +489,12 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # The runner VM scans and inspects the images in the registries (zot for the PR image, ghcr.io for :latest): a local copy
+      # The runner VM scans and inspects the images in the registries (zot or ghcr.io for the PR image, ghcr.io for :latest): a local copy
       # costs about 24 GiB of writes, and Trivy exports it once more for every scan.
+      - name: Locate the PR image
+        if: ${{ runner.environment == 'self-hosted' }}
+        uses: ./.github/actions/pr-image-ref
+
       - name: Load ${{ env.IMAGE_NAME }}:${{ env.DOCKER_TAG }}
         if: ${{ runner.environment != 'self-hosted' }}
         uses: ./.github/actions/load-image
@@ -506,12 +510,12 @@ jobs:
           TRIVY_CACHE_DIR: ${{ github.workspace }}/.cache/trivy
           # Trivy exports the image through the podman socket into its temp directory; /tmp of the runner VM is a tmpfs, too small for the GUI image
           TMPDIR: ${{ runner.temp }}
+          # the registry login for the copy on ghcr.io (zot takes none)
+          TRIVY_USERNAME: ${{ startsWith(env.PR_IMAGE_REF, 'ghcr.io') && github.actor || '' }}
+          TRIVY_PASSWORD: ${{ startsWith(env.PR_IMAGE_REF, 'ghcr.io') && secrets.GITHUB_TOKEN || '' }}
         run: | #sh
-          # the PR image is in zot (push-image), readable without a client certificate
           ref="$LOCAL_PR_IMAGE"; src=()
-          if [[ "$RUNNER_ENVIRONMENT" == self-hosted ]]; then
-            ref="${ZOT_REGISTRY}/pr/${IMAGE_NAME}:${DOCKER_TAG}"; src=(--image-src remote)
-          fi
+          if [[ "$RUNNER_ENVIRONMENT" == self-hosted ]]; then ref="$PR_IMAGE_REF"; src=(--image-src remote); fi
           # timeout: the default 5m is too short for the large GUI image on a cold runner
           trivy image "${src[@]}" --scanners vuln --ignore-unfixed --timeout 15m --format json \
             --output "$GITHUB_WORKSPACE/current_trivy.json" "$ref"

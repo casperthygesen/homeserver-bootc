@@ -16,7 +16,7 @@ runs:
               | jq '{Digest, Created, Size: ([.LayersData[]?.Size] | add // 0), RootFS: {Layers: .Layers}, Labels: (.Labels // {})}'
           }
           BASE_RAW=$(inspect "${{ env.IMAGE_FULL }}:latest")
-          PR_RAW=$(inspect "${ZOT_REGISTRY}/pr/${IMAGE_NAME}:${DOCKER_TAG}")
+          PR_RAW=$(inspect "$PR_IMAGE_REF")
         else
           BASE_RAW=$(podman image inspect ${{ env.IMAGE_FULL }}:latest | jq '.[0]')
           PR_RAW=$(podman image inspect "${{ env.IMAGE_FULL }}:${{ env.DOCKER_TAG }}" | jq '.[0]')
