@@ -88,6 +88,8 @@ localectl status | grep -Eq 'X11 Layout: +dk$' || {
     localectl status
     exit 1
 }
+# Zen reads the camera through PipeWire (the IPU6 raw nodes do not work)
+jq -e '.policies.Preferences["media.webrtc.camera.allow-pipewire"].Value == true' /opt/zen/distribution/policies.json >/dev/null
 # declared yami settings: the user-setup hook writes them into the user's shell.json and files.json
 settings_home="$(mktemp -d)"
 # a leftover desk-mode state file must not float new windows
