@@ -88,6 +88,8 @@ localectl status | grep -Eq 'X11 Layout: +dk$' || {
     localectl status
     exit 1
 }
+# Teams for Linux is installed from its release RPM
+test -x /opt/teams-for-linux/teams-for-linux
 # declared yami settings: the user-setup hook writes them into the user's shell.json and files.json
 settings_home="$(mktemp -d)"
 # a leftover desk-mode state file must not float new windows

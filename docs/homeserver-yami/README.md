@@ -50,6 +50,7 @@ the same step a distribution package does ([upstream packaging notes](https://gi
   creates the folder where it remembers the last user and session. yami's own graphical greeter, yami-greet, is not installed (the build stages every
   other program with `stage.sh --only`): it runs its own niri, which needs a GPU with a GL allocator, and it has no text fallback while that niri runs without a monitor.
   A text greeter shows up on any display, including the QEMU test VM. yami's login-screen settings do not apply.
+- **Teams:** Teams for Linux (an Electron wrapper of the Teams web client, GPL-3.0) is installed from the project's release RPM by `build_files/yami/13-teams-for-linux.sh`; Renovate bumps the version. The RPM is not signed, so the build checks it against the SHA-512 in the release's `latest-linux.yml`. It runs natively on Wayland and shares the screen through the PipeWire portal. A niri rule keeps it tiled on the `web` workspace.
 - **niri is Fedora's** (26.04 or newer, checked at build time). yami's own patched build, [yami-niri](https://github.com/Trendorin/yami-niri), is not in the
   image: it is compiled with `target-cpu=native`, which does not belong in an image built on a CI runner. Without it there is no tearing for games, no realtime compositor thread and
   no stream curtain; everything else works on stock niri.
