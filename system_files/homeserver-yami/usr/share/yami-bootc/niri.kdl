@@ -28,7 +28,7 @@ window-rule {
     default-column-width { proportion 0.5; }
 }
 
-// 3: Zed, maximized; it starts with the session (set restore_on_startup to empty_tab in Zed's settings to start without a project)
+// 3: Zed, maximized; it starts with the session and, with restore_on_startup set by hook 15-zed-settings.sh, with no project loaded
 spawn-at-startup "sh" "-c" "exec $HOME/.local/zed.app/bin/zed"
 
 window-rule {

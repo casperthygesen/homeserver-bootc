@@ -93,6 +93,15 @@ HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" XDG_STATE_HOME="$
 [ "$(HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" yami-shell config get kbLayout)" = '"dk"' ]
 [ "$(jq -r .terminal "$settings_home/.config/yami/files.json")" = ghostty ]
 rm -rf "$settings_home"
+# Zed starts empty: the hook adds restore_on_startup to a settings.json that has comments and other keys, and rewrites it on the next run
+zed_home="$(mktemp -d)"
+mkdir -p "$zed_home/zed"
+printf '// Zed settings\n{\n  "theme": "One Dark"\n}\n' >"$zed_home/zed/settings.json"
+for _ in 1 2; do XDG_CONFIG_HOME="$zed_home" bash /usr/share/bootc/user-setup.hooks.d/15-zed-settings.sh; done
+[ "$(grep -c restore_on_startup "$zed_home/zed/settings.json")" = 1 ]
+grep -q '"restore_on_startup": "empty_tab"' "$zed_home/zed/settings.json"
+grep -q '"theme": "One Dark"' "$zed_home/zed/settings.json"
+rm -rf "$zed_home"
 # the niri config yami writes for a new user is one niri accepts, with the image's own niri settings on top
 cfg_home="$(mktemp -d)"
 cfg_env=(HOME="$cfg_home" XDG_CONFIG_HOME="$cfg_home/.config" XDG_STATE_HOME="$cfg_home/.local/state" XDG_DATA_HOME="$cfg_home/.local/share")
