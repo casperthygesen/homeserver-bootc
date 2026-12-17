@@ -5,6 +5,3 @@ ConditionPathExists=/run/ostree-booted
 [Service]
 Type=oneshot
 ExecStart=/usr/libexec/yami-bootc/notify-staged-update
-
-[Install]
-WantedBy=default.target
