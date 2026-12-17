@@ -74,7 +74,7 @@ grep -q 'BEGIN PUBLIC KEY' /etc/pki/cosign/cosign.pub
 grep -q 'use-sigstore-attachments: true' /etc/containers/registries.d/ghcr.yaml
 
 echo "--- yami desktop ---"
-for b in niri xwayland-satellite greetd tuigreet niri-session yami yami-shell yami-agents yami-files yami-view yami-play yami-shot yami-connect ghostty; do
+for b in niri xwayland-satellite greetd tuigreet niri-session yami yami-shell yami-agents yami-files yami-view yami-play yami-shot ghostty; do
     command -v "$b" >/dev/null || {
         echo "missing from PATH: $b"
         exit 1
@@ -91,6 +91,14 @@ test -f /usr/lib/kbd/consolefonts/ter-v32n.psf.gz
 test -e /usr/share/yami/package-managed
 yami-shell --version
 # the login screen is tuigreet; yami's own graphical greeter is not part of the image
+! command -v yami-connect >/dev/null || {
+    echo "yami-connect (phone link) is installed"
+    exit 1
+}
+! rpm -q gvfs-mtp >/dev/null 2>&1 || {
+    echo "gvfs-mtp (phone file transfer) is installed"
+    exit 1
+}
 ! command -v yami-greet >/dev/null || {
     echo "yami-greet is installed"
     exit 1
