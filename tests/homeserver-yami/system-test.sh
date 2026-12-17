@@ -90,7 +90,11 @@ localectl status | grep -Eq 'X11 Layout: +dk$' || {
 }
 # declared yami settings: the user-setup hook writes them into the user's shell.json and files.json
 settings_home="$(mktemp -d)"
-HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" bash /usr/share/bootc/user-setup.hooks.d/13-yami-settings.sh
+# a leftover desk-mode state file must not float new windows
+mkdir -p "$settings_home/.local/state/yami"
+echo 1 >"$settings_home/.local/state/yami/stacking"
+HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" XDG_STATE_HOME="$settings_home/.local/state" bash /usr/share/bootc/user-setup.hooks.d/13-yami-settings.sh
+[ "$(cat "$settings_home/.local/state/yami/stacking")" = 0 ]
 [ "$(HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" yami-shell config get kbLayout)" = '"dk"' ]
 [ "$(jq -r .terminal "$settings_home/.config/yami/files.json")" = ghostty ]
 rm -rf "$settings_home"

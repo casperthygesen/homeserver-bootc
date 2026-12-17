@@ -27,4 +27,11 @@ merge() {
 
 merge /usr/share/yami-bootc/settings.json shell.json yami-shell.json # the shell
 merge /usr/share/yami-bootc/files.json files.json yami-files.json    # yami-files
+
+# yami floats every new window while its desk mode is on, and the mode is the setting OR a state file that only a toggle writes: a stale
+# "1" there beats stacking=false in shell.json. The declared value is written to the state file too.
+if stacking="$(jq -r 'if .stacking == null then empty elif .stacking then 1 else 0 end' /usr/share/yami-bootc/settings.json)" && [ -n "$stacking" ]; then
+    state="${XDG_STATE_HOME:-$HOME/.local/state}/yami"
+    mkdir -p "$state" && echo "$stacking" >"$state/stacking" || status=1
+fi
 exit "$status"
