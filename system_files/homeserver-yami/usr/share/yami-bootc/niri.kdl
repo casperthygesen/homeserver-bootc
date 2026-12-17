@@ -11,6 +11,7 @@ workspace "code"
 window-rule {
     match app-id=r#"^zen$"#
     open-on-workspace "web"
+    open-floating false
     open-maximized true
 }
 
@@ -18,6 +19,7 @@ window-rule {
 window-rule {
     match app-id=r#"^(com\.mitchellh\.ghostty|dev\.ghostty\.Ghostty|ghostty)$"#
     open-on-workspace "term"
+    open-floating false
     default-column-width { proportion 0.5; }
 }
 
@@ -25,5 +27,6 @@ window-rule {
 window-rule {
     match app-id=r#"^dev\.zed\.Zed$"#
     open-on-workspace "code"
+    open-floating false
     open-maximized true
 }
