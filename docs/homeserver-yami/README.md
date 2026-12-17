@@ -58,7 +58,7 @@ the same step a distribution package does ([upstream packaging notes](https://gi
 
 ## CI
 
-Built and tested on GitHub-hosted runners, unlike homeserver-gui, which needs the private `arc-homeserver-bootc-build` runner for its disk size. A pull request builds it when it touches the yami paths or has the `yami` label.
+The build jobs use the shared `ubuntu-latest` label like homeserver-gui (the runner VM or a GitHub-hosted runner, whichever takes the job; the repository variable `USE_VM_RUNNER=false` keeps them off the VM). The E2E test runs on a GitHub-hosted runner. A pull request builds it when it touches the yami paths or has the `yami` label.
 Local builds work as in [homeserver](../homeserver/README.md#local-build-test) with `-f homeserver-yami.containerfile`.
 
 ## Tests

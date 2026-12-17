@@ -27,9 +27,9 @@ env:
 jobs:
   build-bootc-image:
     name: Build image ${{ inputs.image }}
-    # `ubuntu-latest` is also a label of the runner VM (bootc-homeserver-runner-vm in talos-gitops), so the GUI job runs on the VM or on a GitHub-hosted
+    # `ubuntu-latest` is also a label of the runner VM (bootc-homeserver-runner-vm in talos-gitops), so the GUI jobs (homeserver-gui, homeserver-yami) run on the VM or on a GitHub-hosted
     # runner, whichever takes it first; the repository variable USE_VM_RUNNER=false keeps it off the VM. Every other job pins a label the VM does not carry.
-    runs-on: ${{ inputs.image == 'homeserver-gui' && vars.USE_VM_RUNNER != 'false' && 'ubuntu-latest' || 'ubuntu-26.04' }}
+    runs-on: ${{ contains(fromJSON('["homeserver-gui","homeserver-yami"]'), inputs.image) && vars.USE_VM_RUNNER != 'false' && 'ubuntu-latest' || 'ubuntu-26.04' }}
     continue-on-error: false
     environment: ${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}
     timeout-minutes: 90
@@ -421,7 +421,7 @@ jobs:
 
   run-on-pr:
     name: "Run on PR: ${{ inputs.image }}"
-    runs-on: ${{ inputs.image == 'homeserver-gui' && vars.USE_VM_RUNNER != 'false' && 'ubuntu-latest' || 'ubuntu-26.04' }}
+    runs-on: ${{ contains(fromJSON('["homeserver-gui","homeserver-yami"]'), inputs.image) && vars.USE_VM_RUNNER != 'false' && 'ubuntu-latest' || 'ubuntu-26.04' }}
     needs:
       - build-bootc-image
     if: ${{ github.event_name == 'pull_request' }}
