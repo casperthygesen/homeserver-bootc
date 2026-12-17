@@ -28,8 +28,8 @@ window-rule {
     default-column-width { proportion 0.5; }
 }
 
-// 3: Zed, maximized, with no project loaded; it starts with the session
-spawn-at-startup "sh" "-c" "exec $HOME/.local/zed.app/bin/zed --new"
+// 3: Zed, maximized; it starts with the session and, with restore_on_startup set by hook 15-zed-settings.sh, with no project loaded
+spawn-at-startup "sh" "-c" "exec $HOME/.local/zed.app/bin/zed"
 
 window-rule {
     match app-id=r#"^dev\.zed\.Zed$"#
