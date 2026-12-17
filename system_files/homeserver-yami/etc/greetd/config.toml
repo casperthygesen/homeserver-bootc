@@ -1,7 +1,7 @@
-# The login screen: greet-session starts niri with yami-greet inside it and falls back to greetd's text greeter when either cannot start
+# The login screen: tuigreet on the console, then niri. yami starts with niri through its autostart entry
 [terminal]
 vt = 1
 
 [default_session]
-command = "/usr/libexec/yami/greet-session"
+command = "tuigreet --time --remember --remember-user-session --cmd niri-session"
 user = "greetd"

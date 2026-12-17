@@ -74,7 +74,7 @@ grep -q 'BEGIN PUBLIC KEY' /etc/pki/cosign/cosign.pub
 grep -q 'use-sigstore-attachments: true' /etc/containers/registries.d/ghcr.yaml
 
 echo "--- yami desktop ---"
-for b in niri xwayland-satellite greetd yami yami-shell yami-agents yami-files yami-view yami-play yami-shot yami-connect yami-greet; do
+for b in niri xwayland-satellite greetd tuigreet niri-session yami yami-shell yami-agents yami-files yami-view yami-play yami-shot yami-connect; do
     command -v "$b" >/dev/null || {
         echo "missing from PATH: $b"
         exit 1
@@ -83,25 +83,18 @@ done
 # the image owns the updates: the mark that turns the in-app updater off must be there
 test -e /usr/share/yami/package-managed
 yami-shell --version
-yami-greet --version
+# the login screen is tuigreet; yami's own graphical greeter is not part of the image
+! command -v yami-greet >/dev/null || {
+    echo "yami-greet is installed"
+    exit 1
+}
 niri_version="$(niri --version | awk '{print $2}')"
 [ "$(printf '%s\n%s\n' 26.04 "$niri_version" | sort -V | head -n1)" = 26.04 ] || {
     echo "niri $niri_version is older than the 26.04 that yami needs"
     exit 1
 }
 echo "niri $niri_version"
-echo "--- login screen state (informational) ---"
-# a black screenshot of the VM needs this to be explained: did greet-session reach niri and yami-greet, or fall back to the text greeter
-ls -l /dev/dri 2>&1 || true
-sudo -n cat /var/lib/yami-greet/log/last 2>&1 || true
-sudo -n tail -n 60 /var/lib/yami-greet/log/greet.log 2>&1 || true
-sudo -n journalctl -u greetd.service -b --no-pager 2>&1 | tail -n 40 || true
-sudo -n journalctl -t yami-greet -b --no-pager 2>&1 | tail -n 20 || true
-sudo -n journalctl -b -p warning --no-pager 2>&1 | grep -iE 'drm|plymouth|niri|greetd|seat' | tail -n 30 || true
-loginctl list-sessions --no-pager 2>&1 || true
-systemctl status plymouth-quit.service plymouth-quit-wait.service --no-pager 2>&1 | head -n 20 || true
-
-# greetd is the login manager and starts yami's greeter as its own user
+# greetd is the login manager and starts tuigreet, which starts niri
 [ "$(systemctl get-default)" = graphical.target ]
 [ "$(readlink -f /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/greetd.service ] || {
     echo "display-manager.service is not greetd"
@@ -112,24 +105,16 @@ systemctl is-active --quiet greetd.service || {
     sudo -n journalctl -u greetd.service -b --no-pager | tail -50 || true
     exit 1
 }
-grep -qx 'command = "/usr/libexec/yami/greet-session"' /etc/greetd/config.toml
+grep -qE '^command = "tuigreet .*--cmd niri-session"$' /etc/greetd/config.toml
 grep -qx 'user = "greetd"' /etc/greetd/config.toml
-[ "$(stat -c '%U:%G %a' /var/lib/yami-greet/state)" = "greetd:greetd 700" ]
-[ "$(stat -c '%U:%G %a' /var/lib/yami-greet/log)" = "greetd:greetd 755" ]
-[ "$(stat -c '%U:%G' /var/lib/yami-greet/look)" = "caspertdk:caspertdk" ]
-[ "$(sudo -n cat /var/lib/yami-greet/state/last)" = "$(printf 'caspertdk\nniri')" ] || {
-    echo "the greeter does not start on the first user and the niri session"
-    exit 1
-}
+[ "$(stat -c '%U:%G' /var/cache/tuigreet)" = "greetd:greetd" ]
 # the GPU userspace niri needs
 rpm -q mesa-dri-drivers mesa-libEGL libva-intel-media-driver >/dev/null
-# the configs greet-session hands to niri at every start (the full one, then the plain fallback)
-cfg="$(mktemp --suffix=.kdl)"
-yami-greet kdl >"$cfg"
-niri validate -c "$cfg"
-yami-greet kdl --plain >"$cfg"
-niri validate -c "$cfg"
-rm -f "$cfg"
+# the niri config yami writes for a new user (its own parts included) is one niri accepts
+cfg_home="$(mktemp -d)"
+HOME="$cfg_home" XDG_CONFIG_HOME="$cfg_home/.config" XDG_STATE_HOME="$cfg_home/.local/state" XDG_DATA_HOME="$cfg_home/.local/share" yami niri connect
+HOME="$cfg_home" XDG_CONFIG_HOME="$cfg_home/.config" niri validate
+rm -rf "$cfg_home"
 # the file dialog of every app is yami-files
 grep -qx 'inode/directory=yami-files.desktop' /etc/xdg/mimeapps.list
 test -e /usr/share/xdg-desktop-portal/portals/yami.portal

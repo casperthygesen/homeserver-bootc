@@ -10,9 +10,10 @@
 niri
 # X11 apps on niri
 xwayland-satellite
-# Login: greetd starts yami-greet (see build_files/yami/10-yami.sh)
+# Login: greetd starts tuigreet, which starts niri
 greetd
 greetd-selinux
+tuigreet
 # The shell and its modules link against these
 libxkbcommon
 polkit
@@ -37,6 +38,8 @@ gvfs
 gvfs-mtp
 gvfs-smb
 gvfs-fuse
+# The shell's audio backend runs pactl and parec (device list, volume, visualizer)
+pulseaudio-utils
 # Terminal, recoloured with the shell's palette
 kitty
 # Seems like a default

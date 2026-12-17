@@ -34,17 +34,15 @@ mkdir "$tmp/x"
 tar -xzf "$tmp/$asset" --no-same-owner -C "$tmp/x"
 src="$tmp/x/${asset%.tar.gz}"
 [[ "$(cat "$src/VERSION")" == "${YAMI_VERSION#v}" ]]
-"$src/stage.sh" --prefix /usr --managed
-
-# stage.sh names the greeter user "greeter"; Fedora's greetd runs as "greetd" (etc/greetd/config.toml). Fail when the
-# file changes shape, so a new release is looked at instead of silently shipping a login screen that cannot write its log.
-tmpfiles=/usr/lib/tmpfiles.d/yami-greet.conf
-grep -qE '^d /var/lib/yami-greet/state 0700 greeter greeter -$' "$tmpfiles"
-grep -qE '^d /var/lib/yami-greet/log 0755 greeter greeter -$' "$tmpfiles"
-sed -i 's/ greeter greeter -$/ greetd greetd -/' "$tmpfiles"
+# Every program but yami-greet: the login screen is tuigreet (etc/greetd/config.toml). yami-greet draws inside its own niri,
+# which needs a GPU with a GL allocator and has no text fallback while niri runs but has no monitor.
+for program in yami-shell yami-files yami-view yami-play yami-shot yami-connect; do
+    "$src/stage.sh" --prefix /usr --managed --only "$program"
+done
 
 test -x /usr/bin/yami-shell
-test -x /usr/libexec/yami/greet-session
+test -x /usr/bin/yami-files
+test ! -e /usr/bin/yami-greet
 test -e /usr/share/yami/package-managed
 
 # The packaged niri has to be one yami supports
