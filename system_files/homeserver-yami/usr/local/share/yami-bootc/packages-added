@@ -22,7 +22,7 @@ xdg-desktop-portal
 xdg-desktop-portal-gnome
 xdg-desktop-portal-gtk
 gnome-keyring
-# GPG and ssh passphrase prompts
+# GPG passphrase prompts
 pinentry-gnome3
 # Commands the shell runs
 grim
