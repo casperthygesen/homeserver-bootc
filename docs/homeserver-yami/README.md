@@ -47,7 +47,7 @@ the same step a distribution package does ([upstream packaging notes](https://gi
   Any missing signature or checksum fails the build. A new release key shows up as a change to that file in a pull request.
 - **Updates come with the image.** `--managed` turns off yami's own updater, so `yami update` and the settings page only report that the package manager owns it.
 - **Login screen:** greetd runs `tuigreet --cmd niri-session` as the `greetd` user (`etc/greetd/config.toml`); `usr/lib/tmpfiles.d/tuigreet.conf`
-  creates the folder where it remembers the last user and session. yami's own graphical greeter, yami-greet, is not installed (the build stages every
+  keeps the last user and session in `/var/lib/greetd`, which greetd's SELinux policy lets the greeter write, and links tuigreet's hardcoded `/var/cache/tuigreet` to it (that path has no SELinux rule, so it is `var_t` and the write fails silently). yami's own graphical greeter, yami-greet, is not installed (the build stages every
   other program with `stage.sh --only`): it runs its own niri, which needs a GPU with a GL allocator, and it has no text fallback while that niri runs without a monitor.
   A text greeter shows up on any display, including the QEMU test VM. yami's login-screen settings do not apply.
 - **niri is Fedora's** (26.04 or newer, checked at build time). yami's own patched build, [yami-niri](https://github.com/Trendorin/yami-niri), is not in the
