@@ -1,8 +1,8 @@
 name: E2E test bootc image
 
-# Called once per image, from the end of an image's pipeline (build-bootc-image.yaml) and from e2e.yaml (the `e2e`
-# label was added after the image was built). Boots the PR image of the current commit in QEMU and runs the system
-# and user tests. A separate workflow so that adding the `e2e` label does not rebuild the images.
+# Called once per image, from the end of an image's pipeline (build-bootc-image.yaml) and from e2e.yaml (the image's
+# `e2e-<image>` label was added after the image was built). Boots the PR image of the current commit in QEMU and runs the system
+# and user tests. A separate workflow so that adding an `e2e-<image>` label does not rebuild the images.
 on:
   workflow_call:
     inputs:
@@ -32,17 +32,18 @@ jobs:
       REPO: ${{ github.repository }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      IMAGE: ${{ inputs.image }}
     steps:
       - name: Check label, draft state and head commit
         id: pr
         run: | #sh
           set -euo pipefail
-          pr=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '{draft: .draft, e2e: ([.labels[].name] | index("e2e") != null), sha: .head.sha}')
+          pr=$(gh api "repos/$REPO/pulls/$PR_NUMBER" | jq --arg l "e2e-$IMAGE" '{draft: .draft, e2e: ([.labels[].name] | index($l) != null), sha: .head.sha}')
           run=false
           if [ "$(jq -r .draft <<< "$pr")" != "false" ]; then
             echo "Draft PR: nothing to test."
           elif [ "$(jq -r .e2e <<< "$pr")" != "true" ]; then
-            echo "The PR has no e2e label: nothing to test."
+            echo "The PR has no e2e-$IMAGE label: nothing to test."
           elif [ "$(jq -r .sha <<< "$pr")" != "$HEAD_SHA" ]; then
             echo "Head moved to $(jq -r .sha <<< "$pr"): a newer run takes over."
           else

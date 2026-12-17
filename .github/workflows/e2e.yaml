@@ -1,9 +1,10 @@
 name: E2E
 
-# Starts the QEMU e2e test (e2e-test.yaml) when the `e2e` label is added to a PR whose images are already built.
-# Nothing here waits: a push (or a PR that already has the label) is tested by the e2e job at the end of each
+# Starts the QEMU e2e test (e2e-test.yaml) of one image when its label (`e2e-<image>`, e.g. `e2e-homeserver-yami`) is added to a PR
+# whose image is already built.
+# Nothing here waits: a push (or a PR that already has the label) is tested by the e2e job at the end of the
 # image's own pipeline in build-bootc-image.yaml, which also covers a label added while that image is still
-# building. This workflow only picks up the images that finished building before the label was added.
+# building. This workflow only picks up an image that finished building before its label was added.
 on:
   pull_request:
     types: [labeled]
@@ -16,10 +17,10 @@ permissions:
 
 jobs:
   select:
-    name: Select images to test
+    name: Select the image to test
     # Fork PRs get no secrets. Other labels (Renovate adds several) and drafts start nothing; a draft is built and
     # tested once it is marked ready for review.
-    if: ${{ github.event.label.name == 'e2e' && !github.event.pull_request.draft && !github.event.pull_request.head.repo.fork }}
+    if: ${{ startsWith(github.event.label.name, 'e2e-') && !github.event.pull_request.draft && !github.event.pull_request.head.repo.fork }}
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
@@ -31,8 +32,9 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      LABEL: ${{ github.event.label.name }}
     steps:
-      - name: List the images already built for this commit
+      - name: Check that the image of the label is already built for this commit
         id: select
         run: | #sh
           set -euo pipefail
@@ -41,12 +43,13 @@ jobs:
           # is still building has none yet and tests itself when its build finishes.
           images=$(
             for image in homeserver homeserver-gui homeserver-yami claude-vm; do
+              [ "$LABEL" = "e2e-$image" ] || continue
               built=$(gh api "repos/$REPO/actions/artifacts?name=built-$image-$HEAD_SHA" \
                 --jq '[.artifacts[] | select(.expired | not)] | length')
               if [ "$built" -gt 0 ]; then echo "$image"; fi
             done | jq -R . | jq -sc .
           )
-          echo "Images already built: $images"
+          echo "Image already built for $LABEL: $images"
           echo "images=$images" >> "$GITHUB_OUTPUT"
 
   e2e:

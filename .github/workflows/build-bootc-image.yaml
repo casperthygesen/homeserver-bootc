@@ -2,7 +2,7 @@ name: Build and publish bootc image
 
 # Called once per image by build-bootc-images.yaml. Every image runs this whole pipeline on its own
 # (build, then scan on a PR or push and sign on main), so a slow image never holds back another
-# one's publish step. On a PR the image is also tested in QEMU (e2e-test.yaml, only with the `e2e` label).
+# one's publish step. On a PR the image is also tested in QEMU (e2e-test.yaml, only with the image's `e2e-<image>` label).
 on:
   workflow_call:
     inputs:
@@ -368,7 +368,7 @@ jobs:
           additional_tags: ${{ steps.metadata.outputs.tags }}
           auth_file_path: ${{ runner.temp }}/auth.json
 
-      # Tells e2e.yaml (the `e2e` label added after this build) that this commit's image is pushed and can be tested.
+      # Tells e2e.yaml (the image's `e2e-<image>` label added after this build) that this commit's image is pushed and can be tested.
       - name: Mark the image as built
         if: ${{ github.event_name == 'pull_request' }}
         run: echo "${{ github.event.pull_request.head.sha }}" > built.txt
@@ -593,7 +593,7 @@ jobs:
         if: always()
         uses: ./.github/actions/build-cleanup
 
-  # QEMU test of the image just built. e2e-test.yaml checks the PR's `e2e` label itself, so a label added while
+  # QEMU test of the image just built. e2e-test.yaml checks the PR's `e2e-<image>` label itself, so a label added while
   # the build runs counts; a label added after the build is handled by e2e.yaml.
   e2e:
     name: "E2E: ${{ inputs.image }}"

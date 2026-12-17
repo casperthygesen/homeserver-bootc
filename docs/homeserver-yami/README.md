@@ -64,4 +64,4 @@ Local builds work as in [homeserver](../homeserver/README.md#local-build-test) w
 ## Tests
 
 `tests/homeserver-yami/system-test.sh` runs the GUI image's checks and adds the yami ones (programs, the `package-managed` mark, niri version, greetd as the display manager and its
-folders, no KDE packages). `user-test.sh` is the GUI image's. They run in QEMU when a pull request has the `e2e` label, with a screenshot of the console.
+folders, no KDE packages). `user-test.sh` is the GUI image's. They run in QEMU when a pull request has the `e2e-homeserver-yami` label, with a screenshot of the console.

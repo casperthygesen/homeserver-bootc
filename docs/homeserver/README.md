@@ -133,8 +133,8 @@ podman build \
 
 ## Tests
 
-`tests/homeserver/system-test.sh` and `user-test.sh`, run in QEMU when a pull request has the `e2e` label. The build tests each image when it finishes, and `e2e.yaml`
-tests the images already built when the label is added, so adding the label does not rebuild anything. The shared
+`tests/homeserver/system-test.sh` and `user-test.sh`, run in QEMU when a pull request has the `e2e-homeserver` label (each image has its own, `e2e-<image>`). The build tests the image when it finishes, and `e2e.yaml`
+tests an image already built when its label is added, so adding the label does not rebuild anything. The shared
 `tests/diagnostics.sh` runs for every image, and `tests/verify-cosign.sh` for the home server images.
 
 ## Run it on KubeVirt

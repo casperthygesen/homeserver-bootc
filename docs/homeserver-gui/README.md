@@ -59,5 +59,5 @@ Local builds work as in [homeserver](../homeserver/README.md#local-build-test) w
 
 ## Tests
 
-`tests/homeserver-gui/system-test.sh` and `user-test.sh`, run in QEMU when a pull request has the `e2e` label, plus
+`tests/homeserver-gui/system-test.sh` and `user-test.sh`, run in QEMU when a pull request has the `e2e-homeserver-gui` label, plus
 the shared `tests/diagnostics.sh`.
