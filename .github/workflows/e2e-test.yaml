@@ -7,7 +7,7 @@ on:
   workflow_call:
     inputs:
       image:
-        description: "Image to test (homeserver|homeserver-gui|claude-vm)"
+        description: "Image to test (homeserver|homeserver-gui|homeserver-yami|claude-vm)"
         required: true
         type: string
 
@@ -58,13 +58,13 @@ jobs:
     concurrency:
       group: e2e-${{ inputs.image }}-pr-${{ github.event.pull_request.number }}
       cancel-in-progress: true
-    # homeserver-gui has its own runner due to disksize requirements
+    # homeserver-gui and homeserver-yami have their own runner due to disksize requirements
     # pinned to 24.04: bootc-image-builder used to fail mounting containers-storage on ubuntu-latest (not re-checked with bootc install)
     runs-on: ${{ inputs.image == 'homeserver-gui' && vars.USE_VM_RUNNER != 'false' && 'arc-homeserver-bootc-build' || 'ubuntu-24.04' }}
     continue-on-error: false
     # bootc install of a chunkah image hashes and relabels every file on the client (rechunk shipped a ready ostree
     # commit), so it takes minutes on homeserver and longer on the large GUI image
-    timeout-minutes: ${{ inputs.image == 'homeserver-gui' && 45 || 30 }}
+    timeout-minutes: ${{ contains(fromJSON('["homeserver-gui","homeserver-yami"]'), inputs.image) && 45 || 30 }}
     permissions:
       contents: read
       packages: read
@@ -166,7 +166,7 @@ jobs:
           IMAGE: ${{ inputs.image }}
 
       - name: Take QEMU screenshot
-        if: ${{ endsWith(inputs.image, 'gui') }}
+        if: ${{ endsWith(inputs.image, 'gui') || endsWith(inputs.image, 'yami') }}
         uses: ./.github/actions/screenshot
 
       - name: Collect logs and stop QEMU

@@ -2,7 +2,7 @@ name: "Set BootC image vars"
 description: "Resolve IMAGE_NAME and related variables based on image type"
 inputs:
   image:
-    description: "Image selector (homeserver|homeserver-gui|claude-vm)"
+    description: "Image selector (homeserver|homeserver-gui|homeserver-yami|claude-vm)"
     required: true
   allocate_version:
     description: "On main, allocate the next latest-<yyyyMMdd>-<rev> UNIQUE_VERSION. Only the job that publishes should set this, so the revision is allocated once per run."
@@ -26,13 +26,17 @@ runs:
             IMAGE_NAME="homeserver-gui-bootc"
             CONTAINERFILE="homeserver-gui.containerfile"
             ;;
+          homeserver-yami)
+            IMAGE_NAME="homeserver-yami-bootc"
+            CONTAINERFILE="homeserver-yami.containerfile"
+            ;;
           claude-vm)
             IMAGE_NAME="claude-vm-bootc"
             CONTAINERFILE="claude-vm.containerfile"
             ;;
           *)
             echo "Unsupported image type: '${{ inputs.image }}'." >&2
-            echo "Expected one of: homeserver, homeserver-gui, claude-vm." >&2
+            echo "Expected one of: homeserver, homeserver-gui, homeserver-yami, claude-vm." >&2
             exit 1
             ;;
         esac

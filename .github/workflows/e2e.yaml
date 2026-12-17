@@ -40,7 +40,7 @@ jobs:
           # Each build uploads a `built-<image>-<head sha>` marker artifact once its image is pushed. An image that
           # is still building has none yet and tests itself when its build finishes.
           images=$(
-            for image in homeserver homeserver-gui claude-vm; do
+            for image in homeserver homeserver-gui homeserver-yami claude-vm; do
               built=$(gh api "repos/$REPO/actions/artifacts?name=built-$image-$HEAD_SHA" \
                 --jq '[.artifacts[] | select(.expired | not)] | length')
               if [ "$built" -gt 0 ]; then echo "$image"; fi

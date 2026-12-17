@@ -25,19 +25,22 @@ GROUPS = {
     "Homeserver": ["homeserver.containerfile", "system_files/homeserver/", "tests/homeserver/"],
     "Homeserver GUI": ["homeserver-gui.containerfile", "system_files/homeserver-gui/", "build_files/gui/",
                        "tests/homeserver-gui/"],
+    "Homeserver Yami": ["homeserver-yami.containerfile", "system_files/homeserver-yami/", "build_files/yami/",
+                        "tests/homeserver-yami/"],
     "Claude VM": ["claude-vm.containerfile", "system_files/claude-vm/", "build_files/claude-vm/",
                   "build_files/claude-vm-utilities.sh", "docs/claude-vm/", "tests/claude-vm/"],
     "Shared build": ["build_files/"],
     "CI and repo": [".github/", "README.md", "docs/", "tests/", "renovate.json5"],
 }
-# the GUI image is homeserver plus extras
+# the GUI image is homeserver plus extras, the yami image is the GUI image with another desktop
 SHOWN = {
     "homeserver": ["Homeserver", "Shared build"],
     "homeserver-gui": ["Homeserver GUI", "Homeserver", "Shared build"],
+    "homeserver-yami": ["Homeserver Yami", "Homeserver GUI", "Homeserver", "Shared build"],
     "claude-vm": ["Claude VM", "Shared build"],
 }
-OWN_BUILD = ("build_files/gui/", "build_files/claude-vm/", "build_files/claude-vm-utilities.sh")
-OWN_DOCS_TESTS = ("docs/claude-vm/", "tests/homeserver/", "tests/homeserver-gui/", "tests/claude-vm/")
+OWN_BUILD = ("build_files/gui/", "build_files/yami/", "build_files/claude-vm/", "build_files/claude-vm-utilities.sh")
+OWN_DOCS_TESTS = ("docs/claude-vm/", "tests/homeserver/", "tests/homeserver-gui/", "tests/homeserver-yami/", "tests/claude-vm/")
 DEPS = re.compile(r"^chore\(deps\)")
 
 

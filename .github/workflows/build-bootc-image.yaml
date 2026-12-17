@@ -7,7 +7,7 @@ on:
   workflow_call:
     inputs:
       image:
-        description: "Image to build (homeserver|homeserver-gui|claude-vm)"
+        description: "Image to build (homeserver|homeserver-gui|homeserver-yami|claude-vm)"
         required: true
         type: string
 
@@ -247,7 +247,7 @@ jobs:
           )
           final_args=(--layers=false)
 
-          # Only containerfiles with a "core" stage (homeserver, homeserver-gui) use the cache; others build in one go.
+          # Only containerfiles with a "core" stage (homeserver, homeserver-gui, homeserver-yami) use the cache; others build in one go.
           if [[ "${{ runner.environment }}" == "self-hosted" ]] && grep -qiE '^FROM .* AS core$' "${{ env.CONTAINERFILE }}"; then
             core_image="localhost/${IMAGE_NAME}-core:${DOCKER_TAG}"
             cache="${BUILDCACHE_REGISTRY}/${IMAGE_NAME}"
