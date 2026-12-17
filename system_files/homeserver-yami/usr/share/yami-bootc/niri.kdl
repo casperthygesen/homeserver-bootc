@@ -37,7 +37,6 @@ window-rule {
 
 // Other apps: stay in the tiling layout. btop is a ghostty window and follows the terminal rule above.
 window-rule {
-    match app-id=r#"^(code|Code)$"#
     match app-id=r#"^io\.github\.casperthygesen\.harper-pad$"#
     match app-id=r#"^io\.github\.cthtrifork\.trivy-scanner$"#
     open-floating false
