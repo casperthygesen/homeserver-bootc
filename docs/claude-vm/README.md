@@ -122,28 +122,17 @@ flowchart LR
 ```
 
 - **No secrets in the image.** GitHub App keys and Claude logins are seeded by hand on the VM. SSH host keys are generated at first boot.
-- **Agent users.** Each runs its own Remote Control service, with its own home, claude.ai login, podman storage, GitHub App and token.
-  Nothing is shared between them except the egress gateway.
-
-  | Claude login | Unix user | Service | Session name |
-  |---|---|---|---|
-  | main | `claude` (1100) | `claude-remote-control` | `<hostname>` |
-  | personal (opt-in) | `claude-rc-personal` (1101) | `claude-remote-control-rc-personal` | `<hostname>-rc-personal` |
-
-  Each service has its own memory/CPU caps (percent of VM RAM; see the unit files), so size the VM for the sum
-  (2 vCPU / 4 GB light use, 4-8 vCPU / 8-16 GB for parallel builds, 30 GB+ disk for podman). Override with a drop-in in
-  `/etc/systemd/system/<service>.d/`.
-- **SSH:** key-only for `caspertdk` (sudo), with the same public keys as the home server. The agents have no sudo, but are in `systemd-journal` (via `sysusers.d/claude.conf`) so they can read the system journal.
-- **Updates:** `claude-vm-upgrade-check.timer` runs `bootc upgrade` (stage only, no reboot) every 30 minutes, so a new image is downloaded soon
-  after it is published and shows as staged on the Update VMs page. `bootc-fetch-apply-updates.timer` runs `bootc upgrade --apply` at 03:00, so
-  the staged image (or a newer one) reboots the VM and ends running sessions (Remote Control brings them back for about four hours). Drop
-  `--apply` in `bootc-fetch-apply-updates.service.d/override.conf` to only stage.
-- **Update button:** the image has no poller. talos-gitops attaches one (`k8s/virtualmachines/vm-upgrade-poll/`) as a ConfigMap disk, and the cloud-init
-  `bootcmd` installs it as `vm-upgrade-poll.timer` on every boot, together with the per-VM token at `/run/vmupgrade/token`. It reports the booted and staged
-  ostree deployment to the "Update VMs" page and starts `bootc-fetch-apply-updates.service` when a click is waiting. Check with `journalctl -u vm-upgrade-poll`.
-- **Versions:** Claude Code and Playwright are pinned by `ARG ... # renovate:` lines in the containerfile, iron-proxy in
-  `build_files/claude-vm-utilities.sh`, and crane, hadolint, actionlint, shfmt, kubectl, helm, kustomize, kubeconform, flux and flux-schema in
-  `build_files/claude-vm/mise.toml` (installed with mise at build time, Renovate's mise manager bumps them). The rest is Fedora packages.
+- **Agent users.** `claude` (service `claude-remote-control`) and the opt-in `claude-rc-personal`
+  (`claude-remote-control-rc-personal`) each have their own home, claude.ai login, podman storage, GitHub App and token. Nothing is
+  shared between them except the egress gateway. Each service has memory/CPU caps as a percent of VM RAM (see the unit files), so size
+  the VM for the sum; override with a drop-in in `/etc/systemd/system/<service>.d/`.
+- **SSH:** key-only for `caspertdk` (sudo). The agents have no sudo but can read the system journal (`sysusers.d/claude.conf`).
+- **Updates:** `claude-vm-upgrade-check.timer` stages new images (no reboot); `bootc-fetch-apply-updates.timer` applies them at 03:00
+  and reboots, which ends running sessions. Drop `--apply` in `bootc-fetch-apply-updates.service.d/override.conf` to only stage.
+  The "Update VMs" button poller is attached by talos-gitops, see [the home server doc](../homeserver/README.md); check with
+  `journalctl -u vm-upgrade-poll`.
+- **Versions** are pinned by `ARG ... # renovate:` lines in the containerfile, in `build_files/claude-vm-utilities.sh` and in
+  `build_files/claude-vm/mise.toml`; Renovate bumps them.
 
 ## First-boot setup (once per VM, per agent user)
 
@@ -168,18 +157,17 @@ journalctl -u claude-remote-control -f     # shows the session URL
 ```
 
 For `claude-rc-personal`, repeat steps 1 and 3 with that user, then `sudo systemctl enable --now claude-remote-control-rc-personal`.
-It stays inert until `~/.claude/.credentials.json` exists. Its `~/.gitconfig` turns commit signing off; set your own
-`user.name`/`user.email` (and a signing key) there.
+Its `~/.gitconfig` turns commit signing off; set your own `user.name`/`user.email` (and a signing key) there.
 
 Rotate an App key by re-running step 1. Claude logins live in `~/.claude/` and survive upgrades.
 
 ## GitHub access
 
 Each agent user acts as its own GitHub App (a bot), so repositories and permissions can differ per user. The App's private key lives
-only in `/etc/claude-vm/github-app/<user>/` (root, 0600). `claude-vm-github-token@<user>.timer` runs `refresh-github-token` as root
-every 30 minutes and hands a one-hour installation token to the egress gateway. **The agent never holds the token**: `gh` and git send
-the placeholder `proxy-gh-token` and the gateway swaps the real one in ([Egress gateway](#egress-gateway)). The agent can still do
-everything the App allows, so narrow its permissions and repositories.
+only in `/etc/claude-vm/github-app/<user>/` (root, 0600); `claude-vm-github-token@<user>.timer` turns it into a short-lived
+installation token for the egress gateway. **The agent never holds the token**: `gh` and git send the placeholder `proxy-gh-token`
+and the gateway swaps the real one in ([Egress gateway](#egress-gateway)). The agent can still do everything the App allows, so
+narrow its permissions and repositories.
 
 Create an App per user:
 
@@ -195,8 +183,8 @@ Check with `journalctl -u claude-vm-github-token@<user>` and `sudo -u <user> gh 
 ## Signed commits
 
 `/etc/gitconfig` signs every commit and tag of `claude` with an SSH key made on the VM by `sudo claude-vm-signing-key`
-(`--rotate` replaces it). The key is `/var/home/claude/.ssh/claude_signing`, has no passphrase, and until it exists commits
-fail rather than going out unsigned. GitHub shows "Verified" only if the commit email is verified on the account holding the key.
+(`--rotate` replaces it). It has no passphrase, and until it exists commits fail rather than going out unsigned. GitHub shows
+"Verified" only if the commit email is verified on the account holding the key.
 
 1. Add the key printed by `claude-vm-signing-key` to your GitHub account as a **Signing Key** (Settings > SSH and GPG keys).
 2. Set a commit email verified on your account (your `<id>+<username>@users.noreply.github.com` address works). `claude`
@@ -208,9 +196,8 @@ fail rather than going out unsigned. GitHub shows "Verified" only if the commit 
    ```
 
 If GitHub shows "Unverified" with reason `unknown_key` although the key is on your account, the commit email resolves to
-a different account: the number in `<id>+<username>@users.noreply.github.com` is the account id, and the username part is
-ignored. Take the id from `gh api users/<username> --jq .id` (for `casperthygesen` it is `73483987`), and note that GitHub
-does not re-check commits that were already pushed.
+a different account: the number in the noreply address is the account id, and the username part is ignored (get it with
+`gh api users/<username> --jq .id`). GitHub does not re-check commits that were already pushed.
 
 Commits are attributed to you and the key signs as you, so if it leaks, delete it on GitHub and run `--rotate`.
 
@@ -221,60 +208,31 @@ sshd, so you can log in without knowing the VM's IP. It ships disabled: `sudo sy
 
 ```sh
 claude-vm-ssh-address        # on the VM; or ask Claude, or type /ssh-address
-ssh -p 41234 caspertdk@abcde-1-2-3-4.a.free.pinggy.link
 ```
 
-The address changes whenever the tunnel restarts (free tunnels last about 60 minutes). The sshd is then on the internet:
-password login is off and only the keys in `authorized_keys.pub` work, but disable it when unused
-(`sudo systemctl disable --now claude-pinggy`).
+The address changes whenever the tunnel restarts. The sshd is then on the internet: password login is off and only the keys in
+`authorized_keys.pub` work, but disable it when unused (`sudo systemctl disable --now claude-pinggy`).
 
-## Haiku subagents
+## Haiku subagents and skills
 
-`/usr/share/claude-vm/agents/*.md` are user-level Claude Code subagents, all on Haiku, symlinked into `~/.claude/agents/`
-of both agent accounts by tmpfiles.d (so they follow the image on upgrade). None has edit tools.
+`/usr/share/claude-vm/agents/*.md` (user-level subagents, all on Haiku, none with edit tools) and `/usr/share/claude-vm/skills/`
+are symlinked into `~/.claude/` of both agent accounts by tmpfiles.d, so they follow the image on upgrade. The files describe each one.
 
-| Agent | Use |
-|---|---|
-| `cluster-ops` | Thin relay: the VM has no route to the Talos cluster, so it sends a read-only question to a new session in the `claude-k8s-helper` Remote Control environment (`create_session`) and reports the answer |
-| `ci-triage` | Read-only triage of a failing Actions run or PR check with `gh`: first real error, kind of failure, likely fix |
-| `lint-runner` | Runs `yamllint`, `shellcheck`, `shfmt`, `actionlint`, `hadolint` and the repo's validation script on the changed files and returns only the failures |
-| `researcher` | Read, Grep, Glob, WebSearch and WebFetch only: looks up upstream docs and current facts and reports sources with versions |
-
-Only `cluster-ops` has cluster-specific details; the others are repo-agnostic.
-
-`cluster-ops` shares its name with the full `cluster-ops` agent in the talos-gitops repo (`.claude/agents/`). Project agents beat
-user agents of the same name, so inside a talos-gitops worktree the full agent (repo edits, validation, PRs) loads, and
-everywhere else this relay does.
-
-## Skills
-
-`/usr/share/claude-vm/skills/<name>/SKILL.md` are user-level skills, symlinked into `~/.claude/skills/<name>/` of both agent
-accounts by tmpfiles.d (so they follow the image on upgrade).
-
-| Skill | Use |
-|---|---|
-| `urlshare` | Read a page the egress allowlist does not cover: ask `urlshare.portableinfo.cloud` (the approval service in the talos-gitops `claude-system` namespace), the owner approves the exact URL, the pod fetches it once. Same skill as the claude-runner pod; the VM reaches it through the gateway like any other allowlisted host (`portableinfo.cloud`) |
-| `diagrams` | Show the user a diagram or screenshots: SVG or HTML rendered to a PNG with the image's headless Chromium and shared as an absolute path under `~/workspace/shots/`, Playwright captures of a page at phone width, or Mermaid for a README |
-| `flux-schema` | Validate Kubernetes manifests and kustomize directories with `flux-schema validate` before committing; its catalogs come from `raw.githubusercontent.com` and `schemas.fluxoperator.dev`, both on the allowlist |
+`cluster-ops` is a thin relay: the VM has no route to the Talos cluster, so it asks a session in the `claude-k8s-helper` Remote
+Control environment. It shares its name with the full agent in the talos-gitops repo; project agents beat user agents, so inside a
+talos-gitops worktree the full agent loads and everywhere else this relay does.
 
 ## Security model
 
 - **Policy:** `/etc/claude-code/managed-settings.json` has the highest precedence and `claude` cannot change it. Sessions start
   in bypass-permissions mode; the sandbox, deny rules and egress gateway are the limits. Only managed hooks run
-  (`allowManagedHooksOnly`), so hooks in cloned repositories are ignored. Keys and values are documented by
-  [managed settings](https://code.claude.com/docs/en/managed-settings.md); changes to this file are in git.
-  The `cluster-ops` relay's Remote Control tools (`mcp__claude-code-remote__` `list_environments`, `create_session`, `list_sessions`,
-  `get_session`, `list_events`, `send_message`) are listed in `permissions.allow` so the relay can ask the `claude-k8s-helper`
-  session. Whether a prompt still appears depends on the session's permission mode and on checks made by the Remote Control client,
-  which this list does not override; it has not been verified end to end. Other `claude-code-remote` tools are not listed, so this
-  file does not pre-approve them.
-- **Bash sandbox:** required (`bubblewrap`). It limits writes to the paths in the diagram above, reaches only allowlisted hosts (enforced by the egress
-  gateway, not by a list in the sandbox settings) and cannot read `~/.claude/.credentials.json`. `podman` and `podman-compose` are excluded because rootless podman cannot run inside
-  it; they run containers as a separate UID (see below) and the podman socket is reachable from the sandbox (unix sockets are allowed, see below). It is a guardrail,
-  not a hard boundary: the proxy filters by hostname, so broad hosts such as `github.com` can carry data out, and MCP servers and
-  hooks are not covered.
-  `allowAllUnixSockets` is on so podman and chromium work in any command shape (path-based `allowUnixSockets` is macOS only). The
-  cost: a sandboxed command can reach the agent's own systemd/D-Bus socket and start a process outside the sandbox. UIDs do not
+  (`allowManagedHooksOnly`), so hooks in cloned repositories are ignored. Keep local policy changes in
+  `/etc/claude-code/managed-settings.d/*.json`.
+- **Bash sandbox:** required (`bubblewrap`). It limits writes to the paths in the diagram above and cannot read
+  `~/.claude/.credentials.json`. `podman` and `podman-compose` are excluded because rootless podman cannot run inside it.
+  It is a guardrail, not a hard boundary: the proxy filters by hostname, so broad hosts such as `github.com` can carry data out, and
+  MCP servers and hooks are not covered. `allowAllUnixSockets` is on so podman and chromium work in any command shape, at the
+  cost that a sandboxed command can reach the agent's own systemd/D-Bus socket and start a process outside the sandbox. UIDs do not
   help there (same user); only the egress gateway (nftables by UID) still applies.
 - **A Remote Control session is a shell as the agent user.** Whoever controls your claude.ai session controls the VM. Turn on
   [Require trusted devices](https://code.claude.com/docs/en/remote-control.md#trusted-devices).
@@ -284,60 +242,24 @@ accounts by tmpfiles.d (so they follow the image on upgrade).
 
 ## Usage telemetry
 
-Claude Code sends OpenTelemetry metrics to an OTLP endpoint, tagged `environment=claude-vm`. Both agent users send. The settings
-are the `OTEL_*` entries of [managed-settings.json](../../system_files/claude-vm/etc/claude-code/managed-settings.json), except the
-endpoint: the image does not know it.
-
-- **Endpoint:** `OTEL_EXPORTER_OTLP_ENDPOINT` comes from `/etc/claude-code/vm.env` (`KEY=value` lines), which the platform running the VM
-  writes at every boot with cloud-init. The remote-control units read it with `EnvironmentFile=`, login shells through
-  `/etc/profile.d/83-claude-vm-env.sh`. Without the file Claude Code has no endpoint and exports nothing useful.
-- **DNS:** the endpoint's name must resolve through the VM's resolver. If that resolver filters private answers for public
-  names (DNS rebinding protection), exports fail with a DNS error in the Claude Code log.
-- **Auth:** none; the endpoint is meant to be LAN-only.
+Claude Code sends OpenTelemetry metrics to an OTLP endpoint; the settings are the `OTEL_*` entries of
+[managed-settings.json](../../system_files/claude-vm/etc/claude-code/managed-settings.json), except the endpoint, which the image does
+not know. `OTEL_EXPORTER_OTLP_ENDPOINT` comes from `/etc/claude-code/vm.env`, which the platform running the VM writes at every boot
+with cloud-init (read by the remote-control units and by `/etc/profile.d/83-claude-vm-env.sh`). The endpoint's name must resolve
+through the VM's resolver; if that resolver filters private answers for public names (DNS rebinding protection), exports fail.
+There is no auth; the endpoint is meant to be LAN-only.
 
 ## Containers run as a separate UID
 
-`podman` for the agent users is a wrapper that talks to the API of another user, `claude-podman` (1200) or
-`claude-rc-personal-podman` (1201), run by `claude-vm-podman@<agent>.service`. Containers therefore run as that UID, which the
-kernel keeps out of the agent's home: `~/.claude`, `~/.ssh` and the token stay `0700`, so no mount flag can expose them. Podman
-is outside the Bash sandbox, so a podman running as the agent could mount anything the agent can read.
+`podman` for the agent users is a wrapper that talks to the API of another user (`<agent>-podman`), run by
+`claude-vm-podman@<agent>.service`. Containers therefore run as that UID, which the kernel keeps out of the agent's home:
+`~/.claude`, `~/.ssh` and the token stay `0700`, so no mount flag can expose them. Podman is outside the Bash sandbox, so a podman
+running as the agent could mount anything the agent can read.
 
-What that looks like for a mount that is allowed, one that is not, and an outbound request:
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant A as Agent shell<br/>(agent user)
-    participant W as podman wrapper
-    participant S as Socket<br/>/run/claude-vm-podman/agent/
-    participant P as claude-podman<br/>(separate UID)
-    participant F as ~/.claude, ~/.ssh,<br/>token (0700 agent)
-    participant G as Egress gateway
-
-    Note over A,P: Allowed: a repo from the workspace
-    A->>W: podman run -v ~/workspace/repo:/src ...
-    W->>S: podman-remote over the unix socket
-    S->>P: create container as claude-podman
-    P-->>A: reads and writes /src (ACL on ~/workspace)
-
-    Note over A,F: Blocked: the agent's secrets, with any flag
-    A->>W: podman run --privileged -v ~/.claude:/x:Z ...
-    W->>S: same socket, same UID
-    S->>P: create container as claude-podman
-    P-xF: open /x/.credentials.json
-    F-->>P: Permission denied (kernel, file mode 0700, other UID)
-
-    Note over A,G: Blocked: any other host
-    A->>G: curl https://example.com (also from containers)
-    G--xA: name answered by the proxy, then 403; direct IPs refused (nftables by UID)
-```
-
-- The agent users have no subuid range and cannot execute `/usr/bin/podman` (0750, group `claude-podman-exec`).
-- The socket (`/run/claude-vm-podman/<agent>/`, 0660, agent's group) is reachable only by its own agent.
+- The agent users have no subuid range and cannot execute `/usr/bin/podman` (group `claude-podman-exec`). The socket under
+  `/run/claude-vm-podman/<agent>/` is reachable only by its own agent.
 - `podman-prepare` gives `<agent>-podman` an ACL on `~/workspace` only (default ACL, so what containers write stays writable for
-  the agent) and traverse-only on the home.
-- The podman UIDs are in the egress gateway's UID set. SELinux label separation is off for these containers (`label = false`):
-  file permissions are the boundary.
+  the agent). SELinux label separation is off for these containers (`label = false`): file permissions are the boundary.
 - Files created with an explicit restrictive mode (`install -d -m 0755`, `cp -p`) shrink the ACL mask and leave `<agent>-podman`
   read-only there; `chmod g+w` fixes a path.
 - Residual risk: containers can read and write whatever they mount from `~/workspace`, and a container escape lands as
@@ -381,23 +303,16 @@ flowchart LR
     C -.->|refused| X
 ```
 
-| Unit | What it does |
-| --- | --- |
-| `claude-vm-egress-nft` | the nftables rules: a user's DNS goes to dnsmasq and its web traffic to its proxy, everything else that leaves the machine is refused |
-| `claude-vm-egress-dns` | dnsmasq: resolves only the allowlisted names |
-| `claude-vm-egress-ca` | makes the private CA the agents' proxies sign with, once |
-| `claude-vm-egress-proxy@<instance>` | [iron-proxy](https://github.com/paradigmxyz/iron-proxy): one per agent user, one shared by their containers |
-
 - **Only allowlisted names resolve.** Web traffic (80/443) goes to the caller's proxy, whatever address it was sent to, and the proxy
   picks the upstream from the SNI or Host and refuses names off the allowlist (403). Other ports, IPv6 and another user's proxy are
   refused by nftables.
-- **The agents' proxies end TLS** with the CA (trusted system-wide and via `NODE_EXTRA_CA_CERTS`) to swap the GitHub token in. Tools
+- **The agents' proxies end TLS** with a private CA (trusted system-wide and via `NODE_EXTRA_CA_CERTS`) to swap the GitHub token in. Tools
   with their own trust store fail on every host. **Containers pass TLS through** (`IRON_TLS_MODE=sni-only`), so they need no CA and
   never see a token.
 - **One allowlist.** To allow a host, add it to `iron-proxy.yaml`. `managed-settings.json` sets no `sandbox.network.allowedDomains`: the
-  gateway enforces the list for every process, so the sandbox only follows the permission mode (allowed in `bypassPermissions`, a prompt
-  in manual and `acceptEdits`, refused in `dontAsk`, in Auto only when the command names the host). `run-remote-control` therefore starts new sessions with `--permission-mode bypassPermissions`, so git, `gh` and the registries work without prompts;
-  a session started in another mode (client selector) gets the prompts back.
+  gateway enforces the list for every process, so the sandbox only follows the permission mode. `run-remote-control` starts new
+  sessions with `--permission-mode bypassPermissions` so git, `gh` and the registries work without prompts; a session started in
+  another mode (client selector) gets the prompts back.
 - **Blocks** show as a 403 or "connection refused". `sudo claude-vm-egress blocked` summarises them, `claude-vm-egress allowed` lists the hosts.
 - Root, `caspertdk`, `bootc upgrade`, dnf and the Pinggy tunnel are not restricted. SSH and git-over-SSH are blocked; use HTTPS remotes.
 - A guardrail, not a hard boundary: an allowed host that accepts writes can carry data out.
@@ -407,63 +322,52 @@ flowchart LR
 - systemd restarts the services (`Restart=always`); an unreachable VM shows as an offline session at claude.ai/code. For push
   notifications, run `/config` once in an interactive `claude` as the agent user.
 - `/var` and `/etc` are not re-applied on upgrade (tmpfiles `C` never overwrites). Revoking a key in a later image does not
-  reach VMs that already booted: edit `~caspertdk/.ssh/authorized_keys` there. Keep local policy changes in
-  `/etc/claude-code/managed-settings.d/*.json`; list drift with `ostree admin config-diff`.
-- Give parallel agents separate git worktrees. Containers share the `claude-vm-podman@<agent>.service` limits (60% / 80% of RAM);
-  cap a single one with `podman run --memory/--cpus`.
+  reach VMs that already booted: edit `~caspertdk/.ssh/authorized_keys` there. List drift with `ostree admin config-diff`.
+- Give parallel agents separate git worktrees. Cap a single container with `podman run --memory/--cpus`.
 
 ## Build a disk image
 
 The container image is public (`ghcr.io/casperthygesen/homeserver-bootc/claude-vm-bootc:latest`), so you can build a disk from it
-instead of downloading one. CI does the same with `create-vmdk-image.yaml`. The `homeserver` images contain secrets, are never
-published, and have nothing to build for others.
+with [bootc-image-builder](https://github.com/osbuild/image-builder); CI does the same with `create-vmdk-image.yaml`. The image only
+trusts the maintainer's SSH key, so add a login of your own in `config.toml`:
 
-1. Create `config.toml`. The image only trusts the maintainer's SSH key, so add a login of your own:
+```toml
+[[customizations.filesystem]]
+mountpoint = "/"
+minsize = "20 GiB"
 
-   ```toml
-   [[customizations.filesystem]]
-   mountpoint = "/"
-   minsize = "20 GiB"
+[[customizations.user]]
+name = "me"
+key = "ssh-ed25519 AAAA... you@host"
+groups = ["wheel"]
+```
 
-   [[customizations.user]]
-   name = "me"
-   key = "ssh-ed25519 AAAA... you@host"
-   groups = ["wheel"]
-   ```
+```sh
+mkdir output
+sudo podman pull ghcr.io/casperthygesen/homeserver-bootc/claude-vm-bootc:latest
+sudo podman run --rm -it --privileged --pull=newer --security-opt label=type:unconfined_t \
+  -v ./config.toml:/config.toml:ro -v ./output:/output \
+  -v /var/lib/containers/storage:/var/lib/containers/storage \
+  quay.io/centos-bootc/bootc-image-builder:latest --type qcow2 --rootfs xfs \
+  ghcr.io/casperthygesen/homeserver-bootc/claude-vm-bootc:latest
+```
 
-2. Build it with [bootc-image-builder](https://github.com/osbuild/image-builder) on Linux with rootful podman and about 20 GiB free:
-
-   ```sh
-   mkdir output
-   sudo podman pull ghcr.io/casperthygesen/homeserver-bootc/claude-vm-bootc:latest
-   sudo podman run --rm -it --privileged --pull=newer --security-opt label=type:unconfined_t \
-     -v ./config.toml:/config.toml:ro -v ./output:/output \
-     -v /var/lib/containers/storage:/var/lib/containers/storage \
-     quay.io/centos-bootc/bootc-image-builder:latest --type qcow2 --rootfs xfs \
-     ghcr.io/casperthygesen/homeserver-bootc/claude-vm-bootc:latest
-   ```
-
-   The disk is `output/qcow2/disk.qcow2`. Other `--type` values: `raw`, `vmdk`, `vhd`.
-
-3. Boot it (for example with `virt-install --import --disk output/qcow2/disk.qcow2`), SSH in as your user, and do the
-   [first-boot setup](#first-boot-setup-once-per-vm-per-agent-user).
+The disk is `output/qcow2/disk.qcow2` (other `--type` values: `raw`, `vmdk`, `vhd`). Boot it, SSH in as your user, and do the
+[first-boot setup](#first-boot-setup-once-per-vm-per-agent-user).
 
 ## Run it on KubeVirt
 
-`publish-claude-vm-containerdisk.yaml` (manual dispatch, input `tag`) builds a 60 GiB qcow2 from `config-claude-vm.toml` and
-pushes it as a KubeVirt containerDisk to `ghcr.io/casperthygesen/homeserver-bootc/claude-vm-containerdisk:<tag>`. The
-[talos-gitops](https://github.com/casperthygesen/talos-gitops) cluster imports it once into a PVC with CDI (`source: registry`);
-from then on the VM updates itself with `bootc upgrade` like any other, so the containerDisk only needs rebuilding for a new
-VM. The first-boot setup above (GitHub App, signing key, Claude login) is still done by hand over SSH. The package is private
-until you make it public under the repository's Packages settings.
+`publish-claude-vm-containerdisk.yaml` (manual dispatch, input `tag`) builds a qcow2 from `config-claude-vm.toml` and pushes it as a
+KubeVirt containerDisk to `ghcr.io/casperthygesen/homeserver-bootc/claude-vm-containerdisk:<tag>`. The
+[talos-gitops](https://github.com/casperthygesen/talos-gitops) cluster imports it once into a PVC with CDI; from then on the VM
+updates itself with `bootc upgrade`, so the containerDisk only needs rebuilding for a new VM. The package is private until you make it
+public under the repository's Packages settings.
 
 ### Seeding with cloud-init (optional)
 
-The image has `cloud-init`, configured in `/etc/cloud/cloud.cfg.d/90-claude-vm.cfg` to do one job: run `write_files` and
-`runcmd` from a NoCloud disk, so the first-boot setup can come from a Kubernetes Secret instead of SSH. Only `NoCloud` is in
-`datasource_list`, so on a VM without a `cidata` disk cloud-init stays off and nothing changes. Users, SSH keys, hostname and
-network stay with the image (those cloud-init modules are not enabled), and the image deletes cloud-init's `sshd-keygen`
-drop-in so the VM keeps making its own SSH host keys. The root is grown by the base image's `bootc-generic-growpart.service`.
+`/etc/cloud/cloud.cfg.d/90-claude-vm.cfg` makes cloud-init run `write_files` and `runcmd` from a NoCloud disk, so the first-boot setup
+can come from a Kubernetes Secret instead of SSH. Without a `cidata` disk cloud-init stays off. Users, SSH keys, hostname and network
+stay with the image.
 
 In KubeVirt, point `cloudInitNoCloud.secretRef.name` at a Secret whose `userdata` key holds, for example:
 
@@ -480,13 +384,10 @@ runcmd:
   - [rm, -f, /run/claude-vm-seed.pem]
 ```
 
-`runcmd` runs once per instance in the final stage, after boot, so the helper may call `systemctl`. cloud-init keeps its own copy
-of the user data under `/var/lib/cloud/` (root only, like `/etc/claude-vm`), so the key is on disk twice; `sudo cloud-init clean`
+cloud-init keeps its own copy of the user data under `/var/lib/cloud/` (root only), so the key is on disk twice; `sudo cloud-init clean`
 removes it. The Claude login still needs an interactive `/login`.
 
 ## Tests
 
-`tests/claude-vm/` runs in QEMU when a non-draft pull request has the `e2e-claude-vm` label: tools, idle services, policy, users, home
-and token directory permissions, no baked-in keys, the seed helper, rootless podman (secret mounts with every flag blocked, workspace
-read/write, socket permissions), and the egress gateway (also from inside podman containers). Not covered, because it needs a logged-in Claude: sign-in, the Remote Control session, and the sandbox
-and `SessionStart` hook in a live session.
+`tests/claude-vm/` runs in QEMU when a non-draft pull request has the `e2e-claude-vm` label. Not covered, because it needs a logged-in
+Claude: sign-in, the Remote Control session, and the sandbox and `SessionStart` hook in a live session.

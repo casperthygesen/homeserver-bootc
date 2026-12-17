@@ -1,6 +1,6 @@
 # homeserver-bootc
 
-Fedora bootc (`fedora-bootc:45`) images for a home server, built and published by GitHub Actions. Full bootc docs: <https://bootc-dev.github.io/bootc/>
+Fedora bootc images for a home server, built and published by GitHub Actions. Full bootc docs: <https://bootc-dev.github.io/bootc/>
 
 ## Images
 
@@ -17,15 +17,15 @@ To build a `claude-vm` disk image yourself, see [docs/claude-vm](docs/claude-vm/
 
 ## Layout
 
-- `build_files/` – build scripts (base, core, gui, post, ...)
-- `system_files/` – files copied into the images
-- `tests/` – image verification scripts, one folder per image
-- `docs/` – per-image documentation (not in `system_files/`, which is copied into the images); [docs/signing.md](docs/signing.md) covers image signing
-- `.github/workflows/` – build, lint, cleanup and Renovate pipelines
+- `build_files/`: build scripts
+- `system_files/`: files copied into the images
+- `tests/`: image verification scripts, one folder per image
+- `docs/`: per-image documentation (not in `system_files/`, which is copied into the images); [docs/signing.md](docs/signing.md) covers image signing
+- `.github/workflows/`: build, lint, cleanup and Renovate pipelines
 
 ## Commit and PR titles
 
-Titles follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope)!: summary`, e.g. `ci(cleanup): run each package as a matrix job`. Allowed types: `feat`, `fix`, `security`, `perf`, `refactor`, `docs`, `test`, `chore`, `revert`, `ci`, `build`, `deps`. The `pr-title` workflow checks the PR title. Squash merges use it as the commit subject, which the changelog of each image release then lists.
+Titles follow [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope)!: summary`); the `pr-title` workflow checks the PR title and lists the allowed types. Squash merges use it as the commit subject, which the changelog of each image release then lists.
 
 ## Filesystem notes
 
