@@ -16,7 +16,10 @@ window-rule {
     open-maximized true
 }
 
-// 2: terminals, two side by side (every new one is a half-width column)
+// 2: terminals, two side by side (every new one is a half-width column); two start with the session
+spawn-at-startup "ghostty"
+spawn-at-startup "ghostty"
+
 window-rule {
     match app-id=r#"^(com\.mitchellh\.ghostty|dev\.ghostty\.Ghostty|ghostty)$"#
     open-on-workspace "term"
