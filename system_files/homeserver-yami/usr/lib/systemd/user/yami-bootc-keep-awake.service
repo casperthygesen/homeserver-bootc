@@ -1,6 +1,0 @@
-[Unit]
-Description=Keep the machine awake (no lock, screen-off or sleep)
-
-[Service]
-ExecStart=/usr/libexec/yami-bootc/keep-awake run
-ExecStopPost=/usr/libexec/yami-bootc/keep-awake restore

@@ -11,5 +11,10 @@ deployment="$(grep -m1 -E '\((staged|pending)\)' <<<"$status" || true)"
 [ -n "$deployment" ] || exit 0
 [ "$(cat "$notified" 2>/dev/null || true)" = "$deployment" ] && exit 0
 
-notify-send -a "OS update" "OS update staged" "Reboot to apply it."
+# (pending) is also what ostree calls the default deployment after an older boot entry was picked: not an update
+if [[ $deployment == *"(staged)"* ]]; then
+    notify-send -a "OS update" "OS update staged" "Reboot to apply it."
+else
+    notify-send -a "OS update" "Another OS deployment is set for the next boot" "Run ostree admin status to see which."
+fi
 echo "$deployment" >"$notified"

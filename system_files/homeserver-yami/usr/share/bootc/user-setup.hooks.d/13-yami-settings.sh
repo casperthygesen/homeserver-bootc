@@ -17,14 +17,12 @@ merge() {
         if [ -f "$old" ]; then cp -p "$old" "$file"; else echo '{}' >"$file"; fi
     fi
     tmp="$(mktemp "$file.XXXXXX")" || { status=1; return; }
-    if jq -s '.[0] + .[1]' "$file" "$declared" >"$tmp"; then
-        chmod --reference="$file" "$tmp"
-        mv "$tmp" "$file"
-    else
-        rm -f "$tmp"
-        echo "could not merge $declared into $file" >&2
-        status=1
+    if jq -s '.[0] + .[1]' "$file" "$declared" >"$tmp" && chmod --reference="$file" "$tmp" && mv "$tmp" "$file"; then
+        return
     fi
+    rm -f "$tmp"
+    echo "could not merge $declared into $file" >&2
+    status=1
 }
 
 merge /usr/share/yami-bootc/settings.json shell.json yami-shell.json # the shell
