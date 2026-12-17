@@ -93,14 +93,13 @@ HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" XDG_STATE_HOME="$
 [ "$(HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" yami-shell config get kbLayout)" = '"dk"' ]
 [ "$(jq -r .terminal "$settings_home/.config/yami/files.json")" = ghostty ]
 rm -rf "$settings_home"
-# Zed starts empty: the hook adds restore_on_startup to a settings.json that has comments and other keys, and rewrites it on the next run
+# Zed's settings are declared by the image: the user's settings.json becomes a link to it, replacing a file Zed wrote
 zed_home="$(mktemp -d)"
 mkdir -p "$zed_home/.config/zed"
-printf '// Zed settings\n{\n  "theme": "One Dark"\n}\n' >"$zed_home/.config/zed/settings.json"
-for _ in 1 2; do HOME="$zed_home" bash /usr/share/bootc/user-setup.hooks.d/15-zed-settings.sh; done
-[ "$(grep -c restore_on_startup "$zed_home/.config/zed/settings.json")" = 1 ]
+echo old >"$zed_home/.config/zed/settings.json"
+HOME="$zed_home" systemd-tmpfiles --user --create /usr/lib/user-tmpfiles.d/zed-settings.conf
+[ "$(readlink "$zed_home/.config/zed/settings.json")" = /usr/share/yami-bootc/zed-settings.json ]
 grep -q '"restore_on_startup": "empty_tab"' "$zed_home/.config/zed/settings.json"
-grep -q '"theme": "One Dark"' "$zed_home/.config/zed/settings.json"
 rm -rf "$zed_home"
 # the niri config yami writes for a new user is one niri accepts, with the image's own niri settings on top
 cfg_home="$(mktemp -d)"
