@@ -11,7 +11,7 @@ Plasma and SDDM. Back to the [main README](../../README.md).
 
 ```mermaid
 flowchart TD
-    GUI["homeserver-gui parts<br/>(system files, VS Code, Zed, trivy-scanner,<br/>harper-pad, yaml-schema-router, Plymouth, dracut)"] --> IMG
+    GUI["homeserver-gui parts<br/>(system files, Zed, trivy-scanner,<br/>harper-pad, yaml-schema-router, Plymouth, dracut)"] --> IMG
     HS["homeserver image<br/>(files, tools, secrets, services)"] --> IMG
     BASE["fedora-bootc:45"] --> IMG
     subgraph IMG["homeserver-yami image (PRIVATE: same baked secrets)"]
@@ -33,7 +33,7 @@ flowchart TD
   (no Plasma, SDDM, KDE apps, kwallet or plasma-nm) and with niri, greetd with tuigreet, the commands the shell runs (grim, wl-clipboard, cliphist, playerctl,
   brightnessctl, pactl and parec from pulseaudio-utils), mpv-libs for yami-play, the gvfs backends and bsdtar for yami-files, and ghostty. Optional extras (DDC/CI brightness, night light, OCR and QR codes,
   video thumbnails, sshfs, phone integration (yami-connect, Android and iPhone file transfer) and camera access) are left out; add them to the list when needed. Fonts, codecs, virtualization, network and hardware packages are the same as in the GUI image.
-- **Build scripts:** `build_files/yami/` runs the desktop-independent steps of `build_files/gui/` (keymap, system files, VS Code, Zed, trivy-scanner,
+- **Build scripts:** `build_files/yami/` runs the desktop-independent steps of `build_files/gui/` (keymap, system files, Zed, trivy-scanner,
   harper-pad, yaml-schema-router, services, initramfs) and replaces the KDE-only one (KGlance). It then installs yami (`10-yami.sh`) and enables greetd.
   A change in `build_files/gui/` therefore rebuilds both GUI images.
 - **Hostname:** `yami-homeserver`. The default file manager is yami-files.
@@ -47,9 +47,10 @@ the same step a distribution package does ([upstream packaging notes](https://gi
   Any missing signature or checksum fails the build. A new release key shows up as a change to that file in a pull request.
 - **Updates come with the image.** `--managed` turns off yami's own updater, so `yami update` and the settings page only report that the package manager owns it.
 - **Login screen:** greetd runs `tuigreet --cmd niri-session` as the `greetd` user (`etc/greetd/config.toml`); `usr/lib/tmpfiles.d/tuigreet.conf`
-  creates the folder where it remembers the last user and session. yami's own graphical greeter, yami-greet, is not installed (the build stages every
+  keeps the last user and session in `/var/lib/greetd`, which greetd's SELinux policy lets the greeter write, and links tuigreet's hardcoded `/var/cache/tuigreet` to it (that path has no SELinux rule, so it is `var_t` and the write fails silently). yami's own graphical greeter, yami-greet, is not installed (the build stages every
   other program with `stage.sh --only`): it runs its own niri, which needs a GPU with a GL allocator, and it has no text fallback while that niri runs without a monitor.
   A text greeter shows up on any display, including the QEMU test VM. yami's login-screen settings do not apply.
+- **SELinux labels under `/var`:** the image build leaves some `/var` directories as `var_t`, which the daemon that owns them may not write. `usr/lib/tmpfiles.d/selinux-labels.conf` (shared by all images) restores the policy label on `/var/cache/libvirt` and `/var/cache/bpf`; the GUI images' `alsa-state.conf` creates `/var/lib/alsa`, which `alsa_t` cannot create inside `/var/lib`.
 - **Camera:** the laptop camera (Intel IPU6) works through libcamera and PipeWire; the raw `ipu6` V4L2 nodes do not. `opt/zen/defaults/pref/camera.js` sets `media.webrtc.camera.allow-pipewire` to `true` as a default, so Zen lists the libcamera cameras. The two sensors are `ov01a10` (colour) and `ov01a1b` (raw, probably infrared).
 - **niri is Fedora's** (26.04 or newer, checked at build time). yami's own patched build, [yami-niri](https://github.com/Trendorin/yami-niri), is not in the
   image: it is compiled with `target-cpu=native`, which does not belong in an image built on a CI runner. Without it there is no tearing for games, no realtime compositor thread and
