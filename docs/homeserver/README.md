@@ -3,9 +3,8 @@
 `homeserver.containerfile` builds `homeserver-bootc`, the home server image. Back to the [main README](../../README.md).
 
 > **Private image.** The build bakes secrets in: the age key (`/usr/lib/sops/age/keys.txt`), the SSH key decrypted
-> from sops (`/usr/share/secrets/ssh/id_ed25519`), registry credentials (`/usr/lib/container-auth.json`), a registry
-> token (`/etc/profile.d/62-registry-auth-private.sh`) and the pinggy token (`/etc/homeserver/metadata/pinggy`).
-> Keep the package private. The [claude-vm](../claude-vm/README.md) image is the one built without secrets.
+> from sops, registry credentials and token, and the pinggy token. Keep the package private. The
+> [claude-vm](../claude-vm/README.md) image is the one built without secrets.
 
 ## Overview
 
@@ -13,9 +12,9 @@
 flowchart TD
     BASE["fedora-bootc:45"] --> IMG
     subgraph IMG["homeserver image (PRIVATE: baked secrets)"]
-        SEC["Secrets<br/>age key, SSH key (sops),<br/>registry creds + token, pinggy token"]
-        TOOLS["Tools<br/>kubectl, flux, helm, k9s, talosctl, kind,<br/>sops, age, cosign, gh, docker CE, podman,<br/>qemu-kvm, libvirt, tmux, azure-cli"]
-        SVC["Services<br/>sshd, docker + podman sockets,<br/>qemu-guest-agent, libvirt-workaround,<br/>firewalld"]
+        SEC["Secrets"]
+        TOOLS["Tools"]
+        SVC["Services (sshd, ...)"]
         PING["pinggy.service<br/>SSH tunnel (token baked in)"]
         COSIGN["cosign policy<br/>/etc/containers/policy.json"]
     end
@@ -32,22 +31,18 @@ flowchart TD
 
 ## What is in it
 
-- **Packages:** `system_files/homeserver/usr/local/share/bootc/packages-added` and `packages-removed` (tmux, direnv,
-  fzf, bat, podman-compose, azure-cli, qemu-kvm, firewalld and so on).
-- **Static tools** installed by `build_files/core/09-utilities.sh` (versions pinned with `# renovate:` comments): age,
-  sops, gh, kubectl and plugins, kind, flux, flux-schema, kustomize, helm, k9s, talosctl, omnictl, mkcert, jq, yq, cosign, copa,
-  shfmt, lazygit, lazydocker, lazyjournal and a few more. Docker CE comes from `10-server-docker-ce.sh`.
-- **Services:** sshd, docker and podman sockets, qemu-guest-agent, `pinggy.service` (SSH tunnel, see below),
-  `libvirt-workaround.service` (relabels libvirt paths), `swtpm-label-workaround.service` (bind-mounts a correctly
-  labelled `swtpm` over `/usr/bin/swtpm`, which the image ships as `bin_t`) and the two setup units below.
-- **Basics:** timezone Europe/Copenhagen, passwordless sudo for `wheel`, cosign policy in `/etc/containers/policy.json`.
+- **Packages:** `system_files/homeserver/usr/local/share/bootc/packages-added` and `packages-removed`.
+- **Static tools:** `build_files/core/09-utilities.sh` (versions pinned with `# renovate:` comments). Docker CE comes
+  from `10-server-docker-ce.sh`.
+- **Services:** `system_files/homeserver/etc/systemd/system/` (`pinggy.service`, `libvirt-workaround.service`,
+  `swtpm-label-workaround.service`).
 
 ## First boot
 
-`bootc-system-setup.service` runs the hooks in `/usr/share/bootc/system-setup.hooks.d/`: hostname, the user `caspertdk`
-(UID 1010, initial password set by `10-initial-password.sh`, so change it), subuid/subgid for rootless podman and the
-docker, kvm and libvirt groups. `bootc-user-setup@caspertdk.service` then runs `user-setup.hooks.d/` (dotfiles from
-`/usr/share/dotfiles`, oh-my-bash, Zed). Some hooks keep a version variable (for example `ROOTLESS_SETUP_VER`); bump it to make that hook run again.
+`bootc-system-setup.service` runs the hooks in `/usr/share/bootc/system-setup.hooks.d/`, then
+`bootc-user-setup@caspertdk.service` runs `user-setup.hooks.d/`. The initial password is set by
+`10-initial-password.sh`, so change it. Some hooks keep a version variable (for example `ROOTLESS_SETUP_VER`); bump it
+to make that hook run again.
 
 ## Remote access
 
@@ -70,38 +65,26 @@ address, so it can use a password.
 
 ### Ghostty
 
-With [Ghostty 1.4+](https://ghostty.org/docs/install/release-notes/1-4-0#ssh-integration-with-ghostty-+ssh), use the
-`ghostty +ssh` wrapper instead of plain `ssh`. It installs Ghostty's terminfo on the host on first connect (so
-`TERM=xterm-ghostty` works) and forwards `COLORTERM`, `TERM_PROGRAM` and `TERM_PROGRAM_VERSION`, which sshd accepts
-(`sshd_config.d/01-local.conf`). If the terminfo install fails it falls back to `TERM=xterm-256color`.
-
-```sh
-ghostty +ssh -J portableinfo.pinggy cthtrifork@192.168.1.136
-
-# or route every ssh call through it (only where Ghostty is installed)
-alias ssh='ghostty +ssh --'
-```
-
-The GUI image does this for you: its dotfiles ship `~/.config/ghostty/config` with
-`shell-integration-features = ssh-env,ssh-terminfo`, so no alias is needed there. Don't alias it on the headless
-image, which has no `ghostty` binary.
-
-`SetEnv TERM=xterm-256color` in `~/.ssh/config` (as in the `pinggy` host above) forces that `TERM` and downgrades it even
-after the terminfo is installed. Keep it only for hosts or clients without the `xterm-ghostty` terminfo.
-Manage the install cache with `ghostty +ssh-cache` (for example `--prune=30d`).
+With Ghostty 1.4+, `ghostty +ssh` installs its terminfo on the host on first connect and forwards `COLORTERM`,
+`TERM_PROGRAM` and `TERM_PROGRAM_VERSION` (accepted in `sshd_config.d/01-local.conf`). The GUI image's dotfiles already
+enable it; don't alias `ssh` to it on the headless image, which has no `ghostty` binary. `SetEnv TERM=xterm-256color`
+in `~/.ssh/config` overrides the terminfo, so keep it only for clients without `xterm-ghostty`.
 
 ## Update button
 
-The image has no poller. talos-gitops attaches one (`k8s/virtualmachines/vm-upgrade-poll/`) to the KubeVirt VM as a ConfigMap disk, and the cloud-init
-`bootcmd` installs it as `vm-upgrade-poll.timer` on every boot, together with the per-VM token at `/run/vmupgrade/token`. A click starts
-`bootc-fetch-apply-updates.service`, which already runs every 10 minutes (`bootc-fetch-apply-updates.timer.d/updates.conf`), so the button only brings the next upgrade
-forward; it reboots only if a new image exists. Check with `journalctl -u vm-upgrade-poll`.
+The image has no poller. talos-gitops attaches one (`k8s/virtualmachines/vm-upgrade-poll/`) to the KubeVirt VM, and
+cloud-init installs it as `vm-upgrade-poll.timer` on every boot. A click starts `bootc-fetch-apply-updates.service`,
+which already runs every 10 minutes (`bootc-fetch-apply-updates.timer.d/updates.conf`), so the button only brings the
+next upgrade forward; it reboots only if a new image exists. Check with `journalctl -u vm-upgrade-poll`.
 
 ## Secrets (sops + age)
 
+Users get their own copy of the age key at `~/sops/age/keys.txt` (`SOPS_AGE_KEY_FILE` and `AGE_PUB` come from
+`/etc/profile.d/91-age-sops.sh`).
+
 ```sh
 sops --encrypt --age "$AGE_PUB" plain > encrypted.sops
-SOPS_AGE_KEY_FILE=/var/lib/sops/age/keys.txt sops -d encrypted.sops > plain
+sops -d encrypted.sops > plain
 ```
 
 ## Local build test
@@ -133,21 +116,21 @@ podman build \
 
 ## Tests
 
-`tests/homeserver/system-test.sh` and `user-test.sh`, run in QEMU when a pull request has the `e2e-homeserver` label (each image has its own, `e2e-<image>`). The build tests the image when it finishes, and `e2e.yaml`
-tests an image already built when its label is added, so adding the label does not rebuild anything. The shared
-`tests/diagnostics.sh` runs for every image, and `tests/verify-cosign.sh` for the home server images.
+`tests/homeserver/system-test.sh` and `user-test.sh` run in QEMU when a pull request has the `e2e-homeserver` label.
+Adding the label tests the image already built; it does not rebuild anything.
 
 ## Run it on KubeVirt
 
-`publish-homeserver-containerdisk.yaml` (manual dispatch, input `tag`) builds a 100 GiB qcow2 from `config-homeserver.toml` and pushes it as a
-KubeVirt containerDisk to `ghcr.io/casperthygesen/homeserver-bootc/homeserver-containerdisk:<tag>`. The disk holds the baked-in secrets, so keep that
-package private. [talos-gitops](https://github.com/casperthygesen/talos-gitops) imports it once into a PVC with CDI; after that the VM updates itself with `bootc upgrade`.
+`publish-homeserver-containerdisk.yaml` (manual dispatch, input `tag`) builds a KubeVirt containerDisk from
+`config-homeserver.toml`. The disk holds the baked-in secrets, so keep that package private.
+[talos-gitops](https://github.com/casperthygesen/talos-gitops) imports it once into a PVC with CDI; after that the VM
+updates itself with `bootc upgrade`.
 
 ### Per-deployment config with cloud-init (optional)
 
-The image has `cloud-init`, configured in `/etc/cloud/cloud.cfg.d/90-homeserver.cfg` to do one job: run `write_files` and `runcmd` from a NoCloud disk, so what differs
-between installs (extra disks and their mounts, for example) comes from the deployment instead of the image. Only `NoCloud` is in `datasource_list`, so on a machine without a
-`cidata` disk cloud-init stays off and nothing changes. Users, SSH keys, hostname and network stay with the image (those cloud-init modules are not enabled), and the image deletes
-cloud-init's `sshd-keygen` drop-in so the machine keeps making its own SSH host keys. In KubeVirt, point `cloudInitNoCloud.secretRef.name` at a Secret whose `userdata` key holds the
-`#cloud-config`. Same mechanism as the [claude-vm](../claude-vm/README.md#seeding-with-cloud-init-optional) image.
-
+cloud-init runs `write_files`, `bootcmd` and `runcmd` from a NoCloud disk, so what differs between installs (extra
+disks and their mounts, for example) comes from the deployment instead of the image. Without a `cidata` or `config-2`
+disk it stays off. Users, SSH keys, hostname and network stay with the image. In KubeVirt, point
+`cloudInitNoCloud.secretRef.name` at a Secret whose `userdata` key holds the `#cloud-config`. The reasons for the
+choices are in `system_files/homeserver/etc/cloud/cloud.cfg.d/90-homeserver.cfg`. Same mechanism as the
+[claude-vm](../claude-vm/README.md#seeding-with-cloud-init-optional) image.
