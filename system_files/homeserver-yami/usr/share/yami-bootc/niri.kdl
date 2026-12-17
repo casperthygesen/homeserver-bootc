@@ -2,11 +2,10 @@
 // 14-yami-niri-include.sh. Lines the user writes below that include still win.
 // app ids: `niri msg windows`.
 
-// Four named workspaces, in this order (Mod+1 to Mod+4)
+// Three named workspaces, in this order (Mod+1, Mod+2, Mod+3)
 workspace "web"
 workspace "term"
 workspace "code"
-workspace "meet"
 
 // 1: the browser, maximized
 window-rule {
@@ -41,12 +40,4 @@ window-rule {
     match app-id=r#"^io\.github\.casperthygesen\.harper-pad$"#
     match app-id=r#"^io\.github\.cthtrifork\.trivy-scanner$"#
     open-floating false
-}
-
-// 4: Teams for Linux (Electron), maximized
-window-rule {
-    match app-id=r#"^teams-for-linux$"#
-    open-on-workspace "meet"
-    open-floating false
-    open-maximized true
 }
