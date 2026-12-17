@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Keep awake: off
-Comment=Lock, screen-off and sleep work as usual again
-Exec=systemctl --user stop yami-bootc-keep-awake.service
-Icon=weather-clear-night
-Terminal=false
-Categories=System;
-Keywords=awake;caffeine;sleep;lock;meeting;presentation;inhibit;
