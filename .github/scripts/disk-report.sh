@@ -29,7 +29,10 @@ start=$(<"${state}.start")
 prev=$(<"${state}.prev")
 echo "${written}" > "${state}.prev"
 
-echo "| ${label} | $(gib $(( written - prev ))) | $(gib $(( written - start ))) | $(gib "${used}") | $(gib "${avail}") |" >> "${summary}"
+row="| ${label} | $(gib $(( written - prev ))) | $(gib $(( written - start ))) | $(gib "${used}") | $(gib "${avail}") |"
+echo "${row}" >> "${summary}"
+# the job log as well: the summary is not readable through the API
+echo "disk-report ${GITHUB_JOB}: ${row}"
 
 if [[ "${detail}" == detail ]]; then
   {
