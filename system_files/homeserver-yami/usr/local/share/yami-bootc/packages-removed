@@ -1,0 +1,29 @@
+####################################################
+# List of packages to remove from image
+####################################################
+# Helper to install package on the command line - Not compatible with bootc
+PackageKit-command-not-found
+
+# Utility for time-oriented job control - systemd-timer is better alternative
+at
+
+# IPTables are deprecated
+iptables-services
+iptables-utils
+
+# Enhance logging, but heavy in resources - journalctl is better alternative
+rsyslog
+
+# Generates rescue initramfs image - Bootc already provides rollback image
+dracut-config-rescue
+
+# Remove DNF4
+dnf-data
+
+python3-boto3
+python3-botocore
+
+# power replaced by TLP
+tuned
+tuned-ppd
+power-profiles-daemon

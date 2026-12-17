@@ -1,0 +1,67 @@
+# homeserver-yami
+
+`homeserver-yami.containerfile` builds `homeserver-yami-bootc`: the [homeserver-gui](../homeserver-gui/README.md) image
+with niri, greetd and the [yami](https://github.com/Trendorin/yami) desktop shell (a pixel-art shell for Wayland) instead of KDE
+Plasma and SDDM. Back to the [main README](../../README.md).
+
+> **Private image**, for the same reason as the home server: it takes the same build secrets (age key, registry and
+> pinggy tokens). See [homeserver](../homeserver/README.md#what-is-in-it).
+
+## Overview
+
+```mermaid
+flowchart TD
+    GUI["homeserver-gui parts<br/>(system files, VS Code, Zed, trivy-scanner,<br/>harper-pad, yaml-schema-router, Plymouth, dracut)"] --> IMG
+    HS["homeserver image<br/>(files, tools, secrets, services)"] --> IMG
+    BASE["fedora-bootc:45"] --> IMG
+    subgraph IMG["homeserver-yami image (PRIVATE: same baked secrets)"]
+        NIRI["niri + xwayland-satellite<br/>(Fedora packages)"]
+        YAMI["yami release binaries<br/>shell, files, view, play, shot, connect<br/>(signature checked, staged into /usr)"]
+        GREETD["greetd -> tuigreet -> niri-session"]
+        APPS["zen-browser, kitty, virt-manager,<br/>PipeWire, NetworkManager, TLP"]
+    end
+    REL[("github.com/Trendorin/yami<br/>release + signed SHA256SUMS")] --> YAMI
+    TIMER["bootc-fetch-apply-updates.timer<br/>daily 00:30"] --> UPG["bootc upgrade<br/>(no reboot)"]
+    IMG --> UPG
+```
+
+## How it differs from homeserver-gui
+
+- **Containerfile:** the same `core` and `final` stages. The system files of `homeserver`, `homeserver-gui` and `homeserver-yami` are copied in
+  that order, so the yami tree wins. The Terra repository and luciole are not used, and neither is the KDE portal configuration.
+- **Packages:** `system_files/homeserver-yami/usr/local/share/yami-bootc/packages-added` and `packages-removed`. It is the GUI list without KDE
+  (no Plasma, SDDM, KDE apps, kwallet or plasma-nm) and with niri, greetd with tuigreet, the commands the shell runs (grim, wl-clipboard, cliphist, playerctl,
+  brightnessctl, pactl and parec from pulseaudio-utils), mpv-libs for yami-play, the gvfs backends and bsdtar for yami-files, and kitty. Optional extras (DDC/CI brightness, night light, OCR and QR codes,
+  video thumbnails, GTK/Qt app theming, sshfs, iPhone and camera access) are left out; add them to the list when needed. Fonts, codecs, virtualization, network and hardware packages are the same as in the GUI image.
+- **Build scripts:** `build_files/yami/` runs the desktop-independent steps of `build_files/gui/` (keymap, system files, VS Code, Zed, trivy-scanner,
+  harper-pad, yaml-schema-router, services, initramfs) and replaces the KDE-only one (KGlance). It then installs yami (`10-yami.sh`) and enables greetd.
+  A change in `build_files/gui/` therefore rebuilds both GUI images.
+- **Hostname:** `yami-homeserver`. The default file manager is yami-files.
+
+## yami
+
+`build_files/yami/10-yami.sh` downloads the release archive of the version in `YAMI_VERSION` (Renovate bumps it) and runs the archive's `stage.sh --prefix /usr --managed`,
+the same step a distribution package does ([upstream packaging notes](https://github.com/Trendorin/yami/blob/main/docs/PACKAGING.md)).
+
+- **Verified:** the checksum list is checked against `build_files/yami/allowed_signers` (the release key, namespace `yami-release`), then the archive against the list.
+  Any missing signature or checksum fails the build. A new release key shows up as a change to that file in a pull request.
+- **Updates come with the image.** `--managed` turns off yami's own updater, so `yami update` and the settings page only report that the package manager owns it.
+- **Login screen:** greetd runs `tuigreet --cmd niri-session` as the `greetd` user (`etc/greetd/config.toml`); `usr/lib/tmpfiles.d/tuigreet.conf`
+  creates the folder where it remembers the last user and session. yami's own graphical greeter, yami-greet, is not installed (the build stages every
+  other program with `stage.sh --only`): it runs its own niri, which needs a GPU with a GL allocator, and it has no text fallback while that niri runs without a monitor.
+  A text greeter shows up on any display, including the QEMU test VM. yami's login-screen settings do not apply.
+- **niri is Fedora's** (26.04 or newer, checked at build time). yami's own patched build, [yami-niri](https://github.com/Trendorin/yami-niri), is not in the
+  image: it is compiled with `target-cpu=native`, which does not belong in an image built on a CI runner. Without it there is no tearing for games, no realtime compositor thread and
+  no stream curtain; everything else works on stock niri.
+- **First login:** yami's autostart entry starts the shell and its first-run setup, which connects it to niri's config. Settings are per user, in `~/.config/yami`.
+- **Power profiles:** the image uses TLP (`tlp-pd`) and removes power-profiles-daemon, as the GUI image does.
+
+## CI
+
+The build jobs use the shared `ubuntu-latest` label like homeserver-gui (the runner VM or a GitHub-hosted runner, whichever takes the job; the repository variable `USE_VM_RUNNER=false` keeps them off the VM). The E2E test runs on a GitHub-hosted runner. A pull request builds it when it touches the yami paths or has the `yami` label.
+Local builds work as in [homeserver](../homeserver/README.md#local-build-test) with `-f homeserver-yami.containerfile`.
+
+## Tests
+
+`tests/homeserver-yami/system-test.sh` runs the GUI image's checks and adds the yami ones (programs, the `package-managed` mark, niri version, greetd as the display manager running tuigreet,
+the GPU userspace, no KDE packages, and that the niri config `yami niri connect` writes passes `niri validate`). `user-test.sh` is the GUI image's, and fails when the password check does. They run in QEMU when a pull request has the `e2e-homeserver-yami` label, with a screenshot of the console.

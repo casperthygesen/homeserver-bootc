@@ -1,0 +1,142 @@
+####################################################
+# List of packages to install on top of base image
+####################################################
+
+###########################
+# Desktop: niri + yami    #
+###########################
+
+# The compositor. yami needs 26.04 or newer
+niri
+# X11 apps on niri
+xwayland-satellite
+# Login: greetd starts tuigreet, which starts niri
+greetd
+greetd-selinux
+tuigreet
+# The shell and its modules link against these
+libxkbcommon
+polkit
+# Portals: yami's own file dialog and screen-share picker sit next to these
+xdg-desktop-portal
+xdg-desktop-portal-gnome
+xdg-desktop-portal-gtk
+gnome-keyring
+pinentry-gnome3
+# Commands the shell runs
+grim
+wl-clipboard
+cliphist
+playerctl
+brightnessctl
+# yami-play loads libmpv at run time
+mpv-libs
+# yami-files: archives, devices, network shares and phones
+bsdtar
+udisks2
+gvfs
+gvfs-mtp
+gvfs-smb
+gvfs-fuse
+# The shell's audio backend runs pactl and parec (device list, volume, visualizer)
+pulseaudio-utils
+# Terminal, recoloured with the shell's palette
+kitty
+# Seems like a default
+systemd-oomd-defaults
+
+# startup / initramfs
+clevis
+clevis-dracut
+clevis-luks
+clevis-systemd
+plymouth
+plymouth-system-theme
+plymouth-theme-spinner
+
+# GPU userspace: niri needs working GL (Intel Iris Xe on the laptop, virtio-gpu in QEMU) and VA-API video decoding
+mesa-dri-drivers
+mesa-libEGL
+libva-intel-media-driver
+
+# media codecs
+# ffmpeg-libs is installed via 'dnf swap ffmpeg-free ffmpeg' further below in the containerfile
+libva
+libva-utils
+openh264
+gstreamer1-plugin-openh264
+mozilla-openh264
+
+# Fonts
+google-noto-color-emoji-fonts
+google-noto-serif-fonts
+google-noto-sans-fonts
+google-roboto-fonts
+cascadia-code-fonts
+jetbrains-mono-fonts
+# used by plymouth
+dejavu-sans-fonts
+
+################
+# Applications #
+################
+
+# Browser
+zen-browser
+# Utils
+btop
+
+##################
+# Virtualization #
+##################
+
+qemu-kvm
+libvirt
+virt-install
+virt-manager
+virt-viewer
+edk2-ovmf
+swtpm
+qemu-img
+guestfs-tools
+libosinfo
+swtpm-tools
+swtpm-selinux
+podman
+slirp4netns
+
+###########
+# Network #
+###########
+
+# captive portal support
+NetworkManager-config-connectivity-fedora
+NetworkManager
+NetworkManager-wifi
+# Move to dedicated tagged image when switching to multiple hardware
+## Used by Dell laptop 2022
+iwlwifi-mvm-firmware
+linux-firmware-whence
+
+############
+# Hardware #
+############
+## Power
+upower
+tlp
+tlp-pd
+tlp-rdw
+lm_sensors
+## Bluetooth stack
+bluez
+## thermal management
+thermald
+# audio
+pipewire
+pipewire-pulseaudio
+wireplumber
+alsa-sof-firmware
+# thunderbolt
+bolt
+# webcam
+intel-vsc-firmware

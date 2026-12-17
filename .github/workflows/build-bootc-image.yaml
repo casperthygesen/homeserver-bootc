@@ -2,12 +2,12 @@ name: Build and publish bootc image
 
 # Called once per image by build-bootc-images.yaml. Every image runs this whole pipeline on its own
 # (build, then scan on a PR or push and sign on main), so a slow image never holds back another
-# one's publish step. On a PR the image is also tested in QEMU (e2e-test.yaml, only with the `e2e` label).
+# one's publish step. On a PR the image is also tested in QEMU (e2e-test.yaml, only with the image's `e2e-<image>` label).
 on:
   workflow_call:
     inputs:
       image:
-        description: "Image to build (homeserver|homeserver-gui|claude-vm)"
+        description: "Image to build (homeserver|homeserver-gui|homeserver-yami|claude-vm)"
         required: true
         type: string
 
@@ -27,9 +27,9 @@ env:
 jobs:
   build-bootc-image:
     name: Build image ${{ inputs.image }}
-    # `ubuntu-latest` is also a label of the runner VM (bootc-homeserver-runner-vm in talos-gitops), so the GUI job runs on the VM or on a GitHub-hosted
+    # `ubuntu-latest` is also a label of the runner VM (bootc-homeserver-runner-vm in talos-gitops), so the GUI jobs (homeserver-gui, homeserver-yami) run on the VM or on a GitHub-hosted
     # runner, whichever takes it first; the repository variable USE_VM_RUNNER=false keeps it off the VM. Every other job pins a label the VM does not carry.
-    runs-on: ${{ inputs.image == 'homeserver-gui' && vars.USE_VM_RUNNER != 'false' && 'ubuntu-latest' || 'ubuntu-26.04' }}
+    runs-on: ${{ contains(fromJSON('["homeserver-gui","homeserver-yami"]'), inputs.image) && vars.USE_VM_RUNNER != 'false' && 'ubuntu-latest' || 'ubuntu-26.04' }}
     continue-on-error: false
     environment: ${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}
     timeout-minutes: 90
@@ -247,7 +247,7 @@ jobs:
           )
           final_args=(--layers=false)
 
-          # Only containerfiles with a "core" stage (homeserver, homeserver-gui) use the cache; others build in one go.
+          # Only containerfiles with a "core" stage (homeserver, homeserver-gui, homeserver-yami) use the cache; others build in one go.
           if [[ "${{ runner.environment }}" == "self-hosted" ]] && grep -qiE '^FROM .* AS core$' "${{ env.CONTAINERFILE }}"; then
             core_image="localhost/${IMAGE_NAME}-core:${DOCKER_TAG}"
             cache="${BUILDCACHE_REGISTRY}/${IMAGE_NAME}"
@@ -368,7 +368,7 @@ jobs:
           additional_tags: ${{ steps.metadata.outputs.tags }}
           auth_file_path: ${{ runner.temp }}/auth.json
 
-      # Tells e2e.yaml (the `e2e` label added after this build) that this commit's image is pushed and can be tested.
+      # Tells e2e.yaml (the image's `e2e-<image>` label added after this build) that this commit's image is pushed and can be tested.
       - name: Mark the image as built
         if: ${{ github.event_name == 'pull_request' }}
         run: echo "${{ github.event.pull_request.head.sha }}" > built.txt
@@ -421,7 +421,7 @@ jobs:
 
   run-on-pr:
     name: "Run on PR: ${{ inputs.image }}"
-    runs-on: ${{ inputs.image == 'homeserver-gui' && vars.USE_VM_RUNNER != 'false' && 'ubuntu-latest' || 'ubuntu-26.04' }}
+    runs-on: ${{ contains(fromJSON('["homeserver-gui","homeserver-yami"]'), inputs.image) && vars.USE_VM_RUNNER != 'false' && 'ubuntu-latest' || 'ubuntu-26.04' }}
     needs:
       - build-bootc-image
     if: ${{ github.event_name == 'pull_request' }}
@@ -593,7 +593,7 @@ jobs:
         if: always()
         uses: ./.github/actions/build-cleanup
 
-  # QEMU test of the image just built. e2e-test.yaml checks the PR's `e2e` label itself, so a label added while
+  # QEMU test of the image just built. e2e-test.yaml checks the PR's `e2e-<image>` label itself, so a label added while
   # the build runs counts; a label added after the build is handled by e2e.yaml.
   e2e:
     name: "E2E: ${{ inputs.image }}"

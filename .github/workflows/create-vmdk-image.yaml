@@ -21,6 +21,7 @@ on:
         options:
           - homeserver-bootc
           - homeserver-gui-bootc
+          - homeserver-yami-bootc
           - claude-vm-bootc
         default: homeserver-bootc
       context:

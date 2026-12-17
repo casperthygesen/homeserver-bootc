@@ -486,7 +486,7 @@ removes it. The Claude login still needs an interactive `/login`.
 
 ## Tests
 
-`tests/claude-vm/` runs in QEMU when a non-draft pull request has the `e2e` label: tools, idle services, policy, users, home
+`tests/claude-vm/` runs in QEMU when a non-draft pull request has the `e2e-claude-vm` label: tools, idle services, policy, users, home
 and token directory permissions, no baked-in keys, the seed helper, rootless podman (secret mounts with every flag blocked, workspace
 read/write, socket permissions), and the egress gateway (also from inside podman containers). Not covered, because it needs a logged-in Claude: sign-in, the Remote Control session, and the sandbox
 and `SessionStart` hook in a live session.

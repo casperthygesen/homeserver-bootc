@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+set -eo pipefail
+
+trap 'echo "💥 Error on line $LINENO (exit $?): last cmd: $BASH_COMMAND"' ERR
+
+echo "== System testing =="
+
+echo "Running as"
+id
+
+echo "Verifying status for custom installed services..."
+CORE_SERVICES="bootc-system-setup" # todo: make dynamic
+echo "--- core services ---"
+for s in $CORE_SERVICES; do
+    systemctl is-active --quiet "$s" || {
+        echo "Service not active: $s"
+        systemctl status "$s" --no-pager || true
+        exit 1
+    }
+done
+echo "✅ core services are OK"
+
+# virt-manager connects through this socket; an ordering cycle makes systemd drop it at boot
+systemctl is-active --quiet virtqemud.socket || {
+    echo "virtqemud.socket is not active"
+    sudo -n journalctl -b --no-pager | grep -E 'ordering cycle|virtqemud' || true
+    exit 1
+}
+sudo -n virsh -c qemu:///system list --all >/dev/null
+echo "✅ libvirt accepts connections"
+
+# rootless podman needs privileged newuidmap/newgidmap
+for f in /usr/bin/newuidmap /usr/bin/newgidmap; do
+    [[ "$(stat -c '%u:%g %a' "$f")" == "0:0 4755" ]] || {
+        echo "$f must be root:root 4755, got: $(stat -c '%U:%G %a' "$f")"
+        exit 1
+    }
+done
+echo "✅ newuidmap/newgidmap are setuid root"
+
+# check if env var ENV_LOAD is loaded
+if [ -z "${ENV_LOAD:-}" ]; then
+    echo "ENV_LOAD is not set"
+    exit 1
+fi
+echo "✅ ENV_LOAD is set to '$ENV_LOAD'. /etc/profile.d/* is working as intended."
+
+echo "--- boot timing ---"
+# wait for startup to finish so systemd-analyze reports final numbers; informational only, never fails the test
+timeout 120 systemctl is-system-running --wait || true
+systemd-analyze time || true
+systemd-analyze critical-chain --no-pager || true
+echo "--- 15 slowest units ---"
+systemd-analyze blame --no-pager | head -15 || true
+echo "--- failed units ---"
+systemctl --failed --no-pager || true
+echo "--- user-setup hook timings ---"
+sudo -n journalctl -u 'bootc-user-setup@*' -o short-precise --no-pager 2>&1 | grep -E "user-setup:|Finished|Failed" | tail -20 || true
+
+echo "--- vscode extensions come with the image ---"
+grep -qx 'VSCODE_EXTENSIONS=/usr/share/vscode-extensions' /etc/environment.d/50-vscode.conf
+count=$(sudo -n -H -u caspertdk env VSCODE_EXTENSIONS=/usr/share/vscode-extensions code --list-extensions 2>/dev/null | grep -c . || true)
+echo "extensions code finds in the image directory: $count"
+[ "$count" -gt 0 ] || {
+    echo "expected extensions installed in the image, found none"
+    exit 1
+}
+
+echo "--- signature policy ---"
+# our OS images must be signed by the key in the image (docs/signing.md); other images are not covered here
+jq -e '.transports.docker["ghcr.io/casperthygesen/homeserver-bootc"][0] | .type == "sigstoreSigned" and .keyPath == "/etc/pki/cosign/cosign.pub" and .signedIdentity.type == "matchRepository"' /etc/containers/policy.json >/dev/null \
+    || { echo "no signature requirement for ghcr.io/casperthygesen/homeserver-bootc in /etc/containers/policy.json"; exit 1; }
+grep -q 'BEGIN PUBLIC KEY' /etc/pki/cosign/cosign.pub
+grep -q 'use-sigstore-attachments: true' /etc/containers/registries.d/ghcr.yaml
+
+echo "--- yami desktop ---"
+for b in niri xwayland-satellite greetd tuigreet niri-session yami yami-shell yami-agents yami-files yami-view yami-play yami-shot yami-connect; do
+    command -v "$b" >/dev/null || {
+        echo "missing from PATH: $b"
+        exit 1
+    }
+done
+# the image owns the updates: the mark that turns the in-app updater off must be there
+test -e /usr/share/yami/package-managed
+yami-shell --version
+# the login screen is tuigreet; yami's own graphical greeter is not part of the image
+! command -v yami-greet >/dev/null || {
+    echo "yami-greet is installed"
+    exit 1
+}
+niri_version="$(niri --version | awk '{print $2}')"
+[ "$(printf '%s\n%s\n' 26.04 "$niri_version" | sort -V | head -n1)" = 26.04 ] || {
+    echo "niri $niri_version is older than the 26.04 that yami needs"
+    exit 1
+}
+echo "niri $niri_version"
+# greetd is the login manager and starts tuigreet, which starts niri
+[ "$(systemctl get-default)" = graphical.target ]
+[ "$(readlink -f /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/greetd.service ] || {
+    echo "display-manager.service is not greetd"
+    exit 1
+}
+systemctl is-active --quiet greetd.service || {
+    systemctl status greetd.service --no-pager || true
+    sudo -n journalctl -u greetd.service -b --no-pager | tail -50 || true
+    exit 1
+}
+grep -qE '^command = "tuigreet .*--cmd niri-session"$' /etc/greetd/config.toml
+grep -qx 'user = "greetd"' /etc/greetd/config.toml
+[ "$(stat -c '%U:%G' /var/cache/tuigreet)" = "greetd:greetd" ]
+# the GPU userspace niri needs
+rpm -q mesa-dri-drivers mesa-libEGL libva-intel-media-driver >/dev/null
+# the niri config yami writes for a new user (its own parts included) is one niri accepts
+cfg_home="$(mktemp -d)"
+HOME="$cfg_home" XDG_CONFIG_HOME="$cfg_home/.config" XDG_STATE_HOME="$cfg_home/.local/state" XDG_DATA_HOME="$cfg_home/.local/share" yami niri connect
+HOME="$cfg_home" XDG_CONFIG_HOME="$cfg_home/.config" niri validate
+rm -rf "$cfg_home"
+# the file dialog of every app is yami-files
+grep -qx 'inode/directory=yami-files.desktop' /etc/xdg/mimeapps.list
+test -e /usr/share/xdg-desktop-portal/portals/yami.portal
+echo "--- KDE is not part of this image ---"
+for p in plasma-desktop sddm kwin; do
+    ! rpm -q "$p" >/dev/null 2>&1 || {
+        echo "KDE package installed: $p"
+        exit 1
+    }
+done
+echo "✅ yami desktop is OK"
+
+echo "--- 20 largest installed packages ---"
+rpm -qa --queryformat '%{SIZE} %{NAME}\n' | sort -rn | head -20 || true
+
+echo "== System testing finished =="

@@ -18,6 +18,7 @@ on:
           - auto
           - homeserver
           - homeserver-gui
+          - homeserver-yami
           - claude-vm
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
@@ -35,11 +36,11 @@ permissions:
 jobs:
   changes:
     name: Detect changed areas
-    # `labeled` is only a trigger for the labels the build reads (`push`, `gui`, `vm`). The `e2e` label is handled by
+    # `labeled` is only a trigger for the labels the build reads (`push`, `gui`, `yami`, `vm`). The `e2e-<image>` labels are handled by
     # e2e.yaml, which tests the images this workflow already built instead of rebuilding them. Renovate adds several
     # other labels right after opening a PR; each of those started a duplicate run that the concurrency
     # group of the image job then cancelled mid-build. Skipping here skips the image jobs too (needs).
-    if: ${{ github.event.action != 'labeled' || contains(fromJSON('["push","gui","vm"]'), github.event.label.name) }}
+    if: ${{ github.event.action != 'labeled' || contains(fromJSON('["push","gui","yami","vm"]'), github.event.label.name) }}
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
@@ -64,6 +65,7 @@ jobs:
               - '**/homeserver/**'
               - 'build_files/**'
               - '!build_files/gui/**'
+              - '!build_files/yami/**'
               - '!build_files/claude-vm/**'
               - '!build_files/claude-vm-utilities.sh' # only the VM runs it
               - 'cosign.pub'
@@ -71,12 +73,11 @@ jobs:
               # shared build inputs: they have always rebuilt the default image only
               - 'tests/*.sh'
               # only the actions the image build runs; the scan/test ones (trivy, qemu, screenshot, ...) must not
-              # rebuild and release an unchanged image
-              - '.github/actions/set-image-vars/**'
+              # rebuild and release an unchanged image. set-image-vars and the build workflows are left out: they
+              # carry the settings of every image, so a change for one image must not rebuild this one
               - '.github/actions/prepare-podman/**'
               - '.github/actions/push-image/**'
               - '.github/actions/build-cleanup/**'
-              - '.github/workflows/build-bootc-image*.yaml'
               - '!**/*.md' # docs never change an image
             homeserver-gui:
               - 'system_files/homeserver-gui/**'
@@ -85,6 +86,21 @@ jobs:
               # the GUI image is the homeserver image plus the GUI layer: it copies system_files/homeserver
               # and runs the shared base, core and post build steps too
               - 'system_files/homeserver/**'
+              - 'build_files/**'
+              - '!build_files/yami/**'
+              - '!build_files/claude-vm/**'
+              - '!build_files/claude-vm-utilities.sh'
+              - 'cosign.pub'
+              - 'policy.json'
+              - '!**/*.md' # docs never change an image
+            homeserver-yami:
+              - 'system_files/homeserver-yami/**'
+              - 'homeserver-yami.containerfile'
+              - '**/homeserver-yami/**'
+              # the yami image is the GUI image with another desktop: it copies the homeserver and homeserver-gui
+              # system files and runs the shared build steps and the GUI apps' scripts too
+              - 'system_files/homeserver/**'
+              - 'system_files/homeserver-gui/**'
               - 'build_files/**'
               - '!build_files/claude-vm/**'
               - '!build_files/claude-vm-utilities.sh'
@@ -135,7 +151,7 @@ jobs:
             base_ts=$(created "$BASE_IMAGE")
             now=$(date +%s)
             IMAGES='[]'
-            for img in homeserver:homeserver-bootc homeserver-gui:homeserver-gui-bootc claude-vm:claude-vm-bootc; do
+            for img in homeserver:homeserver-bootc homeserver-gui:homeserver-gui-bootc homeserver-yami:homeserver-yami-bootc claude-vm:claude-vm-bootc; do
               ts=$(created "$IMAGE_PREFIX/${img#*:}:latest" "$REGISTRY_USER:$REGISTRY_TOKEN")
               if [ -n "$ts" ] && [ -n "$base_ts" ] && [ "$ts" -ge "$base_ts" ] \
                 && [ $(( (now - ts) / 86400 )) -lt "$MAX_AGE_DAYS" ]; then
@@ -150,12 +166,12 @@ jobs:
             IMAGES=$(jq -cn --arg i "$OVERRIDE_IMAGE" '[$i]')
           fi
           if [ "$FORCE" == "true" ]; then
-            IMAGES='["homeserver","homeserver-gui","claude-vm"]'
+            IMAGES='["homeserver","homeserver-gui","homeserver-yami","claude-vm"]'
           fi
-          # Opt-in for the other images on a PR: label it `gui` (the large image, built on the self-hosted runner)
-          # or `vm` (claude-vm)
+          # Opt-in for the other images on a PR: label it `gui` (the large image, built on the self-hosted runner),
+          # `yami` (homeserver-yami, built on a hosted runner) or `vm` (claude-vm)
           if [ "$EVENT_NAME" == "pull_request" ]; then
-            for opt in gui:homeserver-gui vm:claude-vm; do
+            for opt in gui:homeserver-gui yami:homeserver-yami vm:claude-vm; do
               if jq -e --arg l "${opt%%:*}" 'index($l)' <<< "$PR_LABELS" > /dev/null; then
                 IMAGES=$(jq -c --arg i "${opt#*:}" 'if index($i) then . else . + [$i] end' <<< "$IMAGES")
               fi
