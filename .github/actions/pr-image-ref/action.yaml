@@ -1,0 +1,16 @@
+name: "Locate the PR image"
+description: "Sets PR_IMAGE_REF: the copy of the PR image in the cluster registry (zot) when it is the same image as the one on ghcr.io and this runner can reach it, otherwise the ghcr.io one"
+runs:
+  using: "composite"
+  steps:
+    - shell: bash
+      run: | #sh
+        # a build on a hosted runner pushes to ghcr.io only, a build on the runner VM to both; zot may hold a copy of an earlier commit
+        ref="${IMAGE_FULL}:${DOCKER_TAG}"
+        if [[ "$RUNNER_ENVIRONMENT" == self-hosted ]]; then
+          zot="${ZOT_REGISTRY}/pr/${IMAGE_NAME}:${DOCKER_TAG}"
+          digest() { skopeo inspect --raw "docker://$1" 2>/dev/null | sha256sum | cut -d' ' -f1; }
+          if [[ "$(digest "$zot")" == "$(digest "$ref")" ]]; then ref=$zot; fi
+        fi
+        echo "PR_IMAGE_REF=$ref" >> "$GITHUB_ENV"
+        echo "PR image: $ref"
