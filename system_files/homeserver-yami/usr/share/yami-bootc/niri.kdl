@@ -1,5 +1,4 @@
-// Image-owned niri settings, included from ~/.config/niri/config.kdl right after yami's include line by the user-setup hook
-// 14-yami-niri-include.sh. Lines the user writes below that include still win.
+// Image-owned niri settings, included from the image's niri config (the dotfile .config/niri/config.kdl) after yami's part.
 // app ids: `niri msg windows`.
 
 // Four named workspaces, in this order (Mod+1 to Mod+4)
@@ -28,7 +27,7 @@ window-rule {
     default-column-width { proportion 0.5; }
 }
 
-// 3: Zed, maximized; it starts with the session and, with restore_on_startup set by hook 15-zed-settings.sh, with no project loaded
+// 3: Zed, maximized; it starts with the session (its settings dotfile makes it start without a project)
 spawn-at-startup "sh" "-c" "exec $HOME/.local/zed.app/bin/zed"
 
 window-rule {

@@ -93,21 +93,15 @@ HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" XDG_STATE_HOME="$
 [ "$(HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" yami-shell config get kbLayout)" = '"dk"' ]
 [ "$(jq -r .terminal "$settings_home/.config/yami/files.json")" = ghostty ]
 rm -rf "$settings_home"
-# Zed's settings are declared by the image: the user's settings.json becomes a link to it, replacing a file Zed wrote
-zed_home="$(mktemp -d)"
-mkdir -p "$zed_home/.config/zed"
-echo old >"$zed_home/.config/zed/settings.json"
-HOME="$zed_home" systemd-tmpfiles --user --create /usr/lib/user-tmpfiles.d/zed-settings.conf
-[ "$(readlink "$zed_home/.config/zed/settings.json")" = /usr/share/yami-bootc/zed-settings.json ]
-grep -q '"restore_on_startup": "empty_tab"' "$zed_home/.config/zed/settings.json"
-rm -rf "$zed_home"
-# the niri config yami writes for a new user is one niri accepts, with the image's own niri settings on top
+# Zed starts with an empty editor: the image declares its settings as a dotfile
+grep -q '"restore_on_startup": "empty_tab"' /usr/share/dotfiles/.config/zed/settings.json
+# the niri config is a dotfile (yami's include and the image's own niri settings): yami leaves it alone and niri accepts it
 cfg_home="$(mktemp -d)"
 cfg_env=(HOME="$cfg_home" XDG_CONFIG_HOME="$cfg_home/.config" XDG_STATE_HOME="$cfg_home/.local/state" XDG_DATA_HOME="$cfg_home/.local/share")
+mkdir -p "$cfg_home/.config/niri"
+cp /usr/share/dotfiles/.config/niri/config.kdl "$cfg_home/.config/niri/config.kdl"
 env "${cfg_env[@]}" yami niri connect
-env "${cfg_env[@]}" niri validate
-env "${cfg_env[@]}" bash /usr/share/bootc/user-setup.hooks.d/14-yami-niri-include.sh
-grep -qF 'include optional=true "/usr/share/yami-bootc/niri.kdl"' "$cfg_home/.config/niri/config.kdl"
+cmp /usr/share/dotfiles/.config/niri/config.kdl "$cfg_home/.config/niri/config.kdl"
 env "${cfg_env[@]}" niri validate
 rm -rf "$cfg_home"
 # the staged-update notifier runs (nothing is staged in the test VM)
