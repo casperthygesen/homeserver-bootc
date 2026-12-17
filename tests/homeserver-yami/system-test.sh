@@ -74,12 +74,19 @@ grep -q 'BEGIN PUBLIC KEY' /etc/pki/cosign/cosign.pub
 grep -q 'use-sigstore-attachments: true' /etc/containers/registries.d/ghcr.yaml
 
 echo "--- yami desktop ---"
-for b in niri xwayland-satellite greetd tuigreet niri-session yami yami-shell yami-agents yami-files yami-view yami-play yami-shot yami-connect; do
+for b in niri xwayland-satellite greetd tuigreet niri-session yami yami-shell yami-agents yami-files yami-view yami-play yami-shot yami-connect ghostty; do
     command -v "$b" >/dev/null || {
         echo "missing from PATH: $b"
         exit 1
     }
 done
+# the kernel console (tuigreet) uses the large console font, not the 8x16 default
+grep -qx 'FONT=ter-v32n' /etc/vconsole.conf
+test -f /usr/lib/kbd/consolefonts/ter-v32n.psf.gz
+! command -v kitty >/dev/null || {
+    echo "kitty is installed; the terminal is ghostty"
+    exit 1
+}
 # the image owns the updates: the mark that turns the in-app updater off must be there
 test -e /usr/share/yami/package-managed
 yami-shell --version

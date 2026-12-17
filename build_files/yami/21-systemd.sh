@@ -8,3 +8,8 @@ bash /ctx/build_files/gui/21-systemd.sh
 
 # greetd is the login manager (Alias=display-manager.service)
 systemctl enable greetd.service
+
+# The kernel console runs at the panel's native resolution; the default 8x16 font makes the tuigreet login tiny on a laptop panel.
+# vconsole.conf already holds KEYMAP=dk from the GUI scripts.
+echo "FONT=ter-v32n" >> /etc/vconsole.conf
+test -f /usr/lib/kbd/consolefonts/ter-v32n.psf.gz
