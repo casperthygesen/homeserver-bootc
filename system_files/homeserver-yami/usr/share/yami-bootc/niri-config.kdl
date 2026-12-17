@@ -1,0 +1,4 @@
+// The image's niri config, linked as ~/.config/niri/config.kdl. yami's look, keys, window rules, colours and screens come first (written
+// by the shell into ~/.config/yami/niri), then the image's own settings, which win over them.
+include optional=true "~/.config/yami/niri/yami.kdl"
+include "/usr/share/yami-bootc/niri.kdl"

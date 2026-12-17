@@ -93,13 +93,13 @@ HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" XDG_STATE_HOME="$
 [ "$(HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" yami-shell config get kbLayout)" = '"dk"' ]
 [ "$(jq -r .terminal "$settings_home/.config/yami/files.json")" = ghostty ]
 rm -rf "$settings_home"
-# the niri config yami writes for a new user is one niri accepts, with the image's own niri settings on top
+# the niri config is declared by the image (yami's include and the image's own niri settings), linked at login, and one niri accepts
 cfg_home="$(mktemp -d)"
 cfg_env=(HOME="$cfg_home" XDG_CONFIG_HOME="$cfg_home/.config" XDG_STATE_HOME="$cfg_home/.local/state" XDG_DATA_HOME="$cfg_home/.local/share")
+env "${cfg_env[@]}" systemd-tmpfiles --user --create /usr/lib/user-tmpfiles.d/niri-config.conf
+# yami finds its include in the linked config and does not write through the link
 env "${cfg_env[@]}" yami niri connect
-env "${cfg_env[@]}" niri validate
-env "${cfg_env[@]}" bash /usr/share/bootc/user-setup.hooks.d/14-yami-niri-include.sh
-grep -qF 'include optional=true "/usr/share/yami-bootc/niri.kdl"' "$cfg_home/.config/niri/config.kdl"
+[ "$(readlink "$cfg_home/.config/niri/config.kdl")" = /usr/share/yami-bootc/niri-config.kdl ]
 env "${cfg_env[@]}" niri validate
 rm -rf "$cfg_home"
 # the staged-update notifier runs (nothing is staged in the test VM)
