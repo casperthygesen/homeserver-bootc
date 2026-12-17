@@ -9,8 +9,10 @@ runs:
         ref="${IMAGE_FULL}:${DOCKER_TAG}"
         if [[ "$RUNNER_ENVIRONMENT" == self-hosted ]]; then
           zot="${ZOT_REGISTRY}/pr/${IMAGE_NAME}:${DOCKER_TAG}"
-          digest() { skopeo inspect --raw "docker://$1" 2>/dev/null | sha256sum | cut -d' ' -f1; }
-          if [[ "$(digest "$zot")" == "$(digest "$ref")" ]]; then ref=$zot; fi
+          # empty when the image cannot be read
+          digest() { local m; m=$(skopeo inspect --raw "docker://$1" 2>/dev/null) || return 0; printf '%s' "$m" | sha256sum | cut -d' ' -f1; }
+          z=$(digest "$zot"); g=$(digest "$ref")
+          if [[ -n "$z" && "$z" == "$g" ]]; then ref=$zot; fi
         fi
         echo "PR_IMAGE_REF=$ref" >> "$GITHUB_ENV"
         echo "PR image: $ref"
