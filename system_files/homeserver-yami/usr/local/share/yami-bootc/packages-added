@@ -41,8 +41,10 @@ gvfs-smb
 gvfs-fuse
 # The shell's audio backend runs pactl and parec (device list, volume, visualizer)
 pulseaudio-utils
-# Terminal, recoloured with the shell's palette
-kitty
+# Terminal (from the ghostty COPR of the GUI image)
+ghostty
+# Large console font for the tuigreet login on high-resolution panels
+terminus-fonts-console
 # Seems like a default
 systemd-oomd-defaults
 
