@@ -90,6 +90,17 @@ niri_version="$(niri --version | awk '{print $2}')"
     exit 1
 }
 echo "niri $niri_version"
+echo "--- login screen state (informational) ---"
+# a black screenshot of the VM needs this to be explained: did greet-session reach niri and yami-greet, or fall back to the text greeter
+ls -l /dev/dri 2>&1 || true
+sudo -n cat /var/lib/yami-greet/log/last 2>&1 || true
+sudo -n tail -n 60 /var/lib/yami-greet/log/greet.log 2>&1 || true
+sudo -n journalctl -u greetd.service -b --no-pager 2>&1 | tail -n 40 || true
+sudo -n journalctl -t yami-greet -b --no-pager 2>&1 | tail -n 20 || true
+sudo -n journalctl -b -p warning --no-pager 2>&1 | grep -iE 'drm|plymouth|niri|greetd|seat' | tail -n 30 || true
+loginctl list-sessions --no-pager 2>&1 || true
+systemctl status plymouth-quit.service plymouth-quit-wait.service --no-pager 2>&1 | head -n 20 || true
+
 # greetd is the login manager and starts yami's greeter as its own user
 [ "$(systemctl get-default)" = graphical.target ]
 [ "$(readlink -f /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/greetd.service ] || {
