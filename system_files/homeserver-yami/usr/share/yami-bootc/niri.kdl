@@ -2,10 +2,11 @@
 // 14-yami-niri-include.sh. Lines the user writes below that include still win.
 // app ids: `niri msg windows`.
 
-// Three named workspaces, in this order (Mod+1, Mod+2, Mod+3)
+// Four named workspaces, in this order (Mod+1 to Mod+4)
 workspace "web"
 workspace "term"
 workspace "code"
+workspace "meet"
 
 // 1: the browser, maximized
 window-rule {
@@ -27,10 +28,22 @@ window-rule {
     default-column-width { proportion 0.5; }
 }
 
-// 3: the editor, maximized
+// 3: Zed, maximized, with no project loaded; it starts with the session
+spawn-at-startup "sh" "-c" "exec $HOME/.local/zed.app/bin/zed --new"
+
 window-rule {
     match app-id=r#"^dev\.zed\.Zed$"#
     open-on-workspace "code"
+    open-floating false
+    open-maximized true
+}
+
+// 4: Teams for Linux, maximized; it starts with the session
+spawn-at-startup "teams-for-linux"
+
+window-rule {
+    match app-id=r#"^teams-for-linux$"#
+    open-on-workspace "meet"
     open-floating false
     open-maximized true
 }
