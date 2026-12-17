@@ -100,6 +100,10 @@ HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" bash /usr/share/b
     echo "the declared kbLayout did not reach shell.json"
     exit 1
 }
+[ "$(HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" yami-shell config get fontUi)" = '"sans"' ] || {
+    echo "the declared fontUi did not reach shell.json"
+    exit 1
+}
 rm -rf "$settings_home"
 # the image owns the updates: the mark that turns the in-app updater off must be there
 test -e /usr/share/yami/package-managed

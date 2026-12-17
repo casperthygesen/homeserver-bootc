@@ -1,3 +1,20 @@
 {
-  "kbLayout": "dk"
+  "preset": "plain",
+  "palette": "dusk",
+  "glass": 1.0,
+  "reveal": "fade",
+  "iconPixel": false,
+  "fontUi": "sans",
+  "stacking": true,
+  "winGap": 10,
+  "dock": false,
+  "barLeft": ["workspaces"],
+  "barCenter": ["clock"],
+  "barRight": ["tray", "kb", "vol", "bat"],
+  "widgets": [
+    {"id": 1, "kind": "clock", "on": true, "x": 48, "y": 72, "source": "cpu", "style": "bars", "anim": "scroll", "size": "m", "color": "accent", "frame": false, "label": true, "seconds": true, "date": true, "text": ""},
+    {"id": 2, "kind": "graph", "on": true, "x": -1, "y": -1, "source": "cpu", "style": "bars", "anim": "scroll", "size": "m", "color": "accent", "frame": true, "label": true, "seconds": true, "date": true, "text": ""}
+  ],
+  "kbLayout": "dk",
+  "kbSwitch": ""
 }
