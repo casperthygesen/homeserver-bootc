@@ -1,0 +1,29 @@
+// Image-owned niri settings, included from ~/.config/niri/config.kdl right after yami's include line by the user-setup hook
+// 14-yami-niri-include.sh. Lines the user writes below that include still win.
+// app ids: `niri msg windows`.
+
+// Three named workspaces, in this order (Mod+1, Mod+2, Mod+3)
+workspace "web"
+workspace "term"
+workspace "code"
+
+// 1: the browser, maximized
+window-rule {
+    match app-id=r#"^zen$"#
+    open-on-workspace "web"
+    open-maximized true
+}
+
+// 2: terminals, two side by side (every new one is a half-width column)
+window-rule {
+    match app-id=r#"^(com\.mitchellh\.ghostty|dev\.ghostty\.Ghostty|ghostty)$"#
+    open-on-workspace "term"
+    default-column-width { proportion 0.5; }
+}
+
+// 3: the editor, maximized
+window-rule {
+    match app-id=r#"^dev\.zed\.Zed$"#
+    open-on-workspace "code"
+    open-maximized true
+}

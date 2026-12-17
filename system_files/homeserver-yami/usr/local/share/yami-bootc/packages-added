@@ -17,11 +17,12 @@ tuigreet
 # The shell and its modules link against these
 libxkbcommon
 polkit
-# Portals: yami's own file dialog and screen-share picker sit next to these
+# Portals and secrets: yami's own file dialog and screen-share picker sit next to these
 xdg-desktop-portal
 xdg-desktop-portal-gnome
 xdg-desktop-portal-gtk
 gnome-keyring
+# GPG passphrase prompts
 pinentry-gnome3
 # Commands the shell runs
 grim
@@ -31,17 +32,22 @@ playerctl
 brightnessctl
 # yami-play loads libmpv at run time
 mpv-libs
-# yami-files: archives, devices, network shares and phones
+# yami-files: archives, devices and network shares
 bsdtar
 udisks2
 gvfs
-gvfs-mtp
 gvfs-smb
 gvfs-fuse
 # The shell's audio backend runs pactl and parec (device list, volume, visualizer)
 pulseaudio-utils
-# Terminal, recoloured with the shell's palette
-kitty
+# GTK and Qt theming: yami recolours GTK apps on top of adw-gtk3 (virt-manager, GTK 3) and Qt apps through qt6ct
+adw-gtk3-theme
+adwaita-icon-theme
+qt6ct
+# Terminal (from the ghostty COPR of the GUI image)
+ghostty
+# Large console font for the tuigreet login on high-resolution panels
+terminus-fonts-console
 # Seems like a default
 systemd-oomd-defaults
 
@@ -138,5 +144,8 @@ wireplumber
 alsa-sof-firmware
 # thunderbolt
 bolt
-# webcam
+# webcam: the IPU6 sensor is only a raw V4L2 pipeline; libcamera (software ISP) turns it into a camera that PipeWire offers to apps
 intel-vsc-firmware
+pipewire-plugin-libcamera
+libcamera-ipa
+libcamera-tools

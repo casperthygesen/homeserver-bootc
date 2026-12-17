@@ -74,15 +74,51 @@ grep -q 'BEGIN PUBLIC KEY' /etc/pki/cosign/cosign.pub
 grep -q 'use-sigstore-attachments: true' /etc/containers/registries.d/ghcr.yaml
 
 echo "--- yami desktop ---"
-for b in niri xwayland-satellite greetd tuigreet niri-session yami yami-shell yami-agents yami-files yami-view yami-play yami-shot yami-connect; do
+for b in niri xwayland-satellite greetd tuigreet niri-session yami yami-shell yami-agents yami-files yami-view yami-play yami-shot ghostty; do
     command -v "$b" >/dev/null || {
         echo "missing from PATH: $b"
         exit 1
     }
 done
+rpm -q adw-gtk3-theme qt6ct adwaita-icon-theme >/dev/null
+rpm -q pipewire-plugin-libcamera libcamera-ipa >/dev/null
+# the kernel console (tuigreet) uses the large console font, not the 8x16 default
+grep -qx 'FONT=ter-v32n' /etc/vconsole.conf
+test -f /usr/lib/kbd/consolefonts/ter-v32n.psf.gz
+! command -v kitty >/dev/null || {
+    echo "kitty is installed; the terminal is ghostty"
+    exit 1
+}
+# niri takes its layout from the system keymap (localectl) when yami's kbLayout is empty
+localectl status | grep -Eq 'X11 Layout: +dk$' || {
+    echo "system X11 layout is not dk:"
+    localectl status
+    exit 1
+}
+# declared yami settings: the user-setup hook writes them into the user's shell.json
+settings_home="$(mktemp -d)"
+HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" bash /usr/share/bootc/user-setup.hooks.d/13-yami-settings.sh
+[ "$(HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" yami-shell config get kbLayout)" = '"dk"' ] || {
+    echo "the declared kbLayout did not reach shell.json"
+    exit 1
+}
+[ "$(HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" yami-shell config get fontUi)" = '"sans"' ] || {
+    echo "the declared fontUi did not reach shell.json"
+    exit 1
+}
+rm -rf "$settings_home"
 # the image owns the updates: the mark that turns the in-app updater off must be there
 test -e /usr/share/yami/package-managed
 yami-shell --version
+# no phone integration
+! command -v yami-connect >/dev/null || {
+    echo "yami-connect (phone link) is installed"
+    exit 1
+}
+! rpm -q gvfs-mtp >/dev/null 2>&1 || {
+    echo "gvfs-mtp (phone file transfer) is installed"
+    exit 1
+}
 # the login screen is tuigreet; yami's own graphical greeter is not part of the image
 ! command -v yami-greet >/dev/null || {
     echo "yami-greet is installed"
@@ -115,6 +151,13 @@ cfg_home="$(mktemp -d)"
 HOME="$cfg_home" XDG_CONFIG_HOME="$cfg_home/.config" XDG_STATE_HOME="$cfg_home/.local/state" XDG_DATA_HOME="$cfg_home/.local/share" yami niri connect
 HOME="$cfg_home" XDG_CONFIG_HOME="$cfg_home/.config" niri validate
 rm -rf "$cfg_home"
+# the image's own niri settings (named workspaces, window rules, the Super bind) on top of yami's config
+inc_home="$(mktemp -d)"
+inc_env=(HOME="$inc_home" XDG_CONFIG_HOME="$inc_home/.config" XDG_STATE_HOME="$inc_home/.local/state" XDG_DATA_HOME="$inc_home/.local/share")
+env "${inc_env[@]}" bash /usr/share/bootc/user-setup.hooks.d/14-yami-niri-include.sh
+grep -qF 'include optional=true "/usr/share/yami-bootc/niri.kdl"' "$inc_home/.config/niri/config.kdl"
+env "${inc_env[@]}" niri validate
+rm -rf "$inc_home"
 # the file dialog of every app is yami-files
 grep -qx 'inode/directory=yami-files.desktop' /etc/xdg/mimeapps.list
 test -e /usr/share/xdg-desktop-portal/portals/yami.portal

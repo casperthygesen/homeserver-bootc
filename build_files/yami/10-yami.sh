@@ -34,15 +34,17 @@ mkdir "$tmp/x"
 tar -xzf "$tmp/$asset" --no-same-owner -C "$tmp/x"
 src="$tmp/x/${asset%.tar.gz}"
 [[ "$(cat "$src/VERSION")" == "${YAMI_VERSION#v}" ]]
-# Every program but yami-greet: the login screen is tuigreet (etc/greetd/config.toml). yami-greet draws inside its own niri,
+# Every program but yami-greet and yami-connect (the KDE Connect phone link, which the shell starts when it is installed). The login screen is
+# tuigreet (etc/greetd/config.toml); yami-greet draws inside its own niri,
 # which needs a GPU with a GL allocator and has no text fallback while niri runs but has no monitor.
-for program in yami-shell yami-files yami-view yami-play yami-shot yami-connect; do
+for program in yami-shell yami-files yami-view yami-play yami-shot; do
     "$src/stage.sh" --prefix /usr --managed --only "$program"
 done
 
 test -x /usr/bin/yami-shell
 test -x /usr/bin/yami-files
 test ! -e /usr/bin/yami-greet
+test ! -e /usr/bin/yami-connect
 test -e /usr/share/yami/package-managed
 
 # The packaged niri has to be one yami supports

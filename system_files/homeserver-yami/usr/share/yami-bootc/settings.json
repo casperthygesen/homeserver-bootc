@@ -1,0 +1,22 @@
+{
+  "preset": "plain",
+  "palette": "dusk",
+  "glass": 1.0,
+  "reveal": "fade",
+  "iconPixel": false,
+  "cursor": "Adwaita",
+  "fontShell": "Noto Sans",
+  "fontFiles": "Noto Sans",
+  "fontView": "Noto Sans",
+  "fontUi": "sans",
+  "stacking": false,
+  "winGap": 10,
+  "winBorder": 3,
+  "focusFollowsMouse": false,
+  "dock": false,
+  "barLeft": ["workspaces"],
+  "barCenter": ["clock"],
+  "barRight": ["vol", "bat", "cpu", "ram"],
+  "kbLayout": "dk",
+  "kbSwitch": ""
+}

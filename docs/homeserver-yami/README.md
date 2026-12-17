@@ -16,9 +16,9 @@ flowchart TD
     BASE["fedora-bootc:45"] --> IMG
     subgraph IMG["homeserver-yami image (PRIVATE: same baked secrets)"]
         NIRI["niri + xwayland-satellite<br/>(Fedora packages)"]
-        YAMI["yami release binaries<br/>shell, files, view, play, shot, connect<br/>(signature checked, staged into /usr)"]
+        YAMI["yami release binaries<br/>shell, files, view, play, shot<br/>(signature checked, staged into /usr)"]
         GREETD["greetd -> tuigreet -> niri-session"]
-        APPS["zen-browser, kitty, virt-manager,<br/>PipeWire, NetworkManager, TLP"]
+        APPS["zen-browser, ghostty, virt-manager,<br/>PipeWire, NetworkManager, TLP"]
     end
     REL[("github.com/Trendorin/yami<br/>release + signed SHA256SUMS")] --> YAMI
     TIMER["bootc-fetch-apply-updates.timer<br/>daily 00:30"] --> UPG["bootc upgrade<br/>(no reboot)"]
@@ -31,8 +31,8 @@ flowchart TD
   that order, so the yami tree wins. The Terra repository and luciole are not used, and neither is the KDE portal configuration.
 - **Packages:** `system_files/homeserver-yami/usr/local/share/yami-bootc/packages-added` and `packages-removed`. It is the GUI list without KDE
   (no Plasma, SDDM, KDE apps, kwallet or plasma-nm) and with niri, greetd with tuigreet, the commands the shell runs (grim, wl-clipboard, cliphist, playerctl,
-  brightnessctl, pactl and parec from pulseaudio-utils), mpv-libs for yami-play, the gvfs backends and bsdtar for yami-files, and kitty. Optional extras (DDC/CI brightness, night light, OCR and QR codes,
-  video thumbnails, GTK/Qt app theming, sshfs, iPhone and camera access) are left out; add them to the list when needed. Fonts, codecs, virtualization, network and hardware packages are the same as in the GUI image.
+  brightnessctl, pactl and parec from pulseaudio-utils), mpv-libs for yami-play, the gvfs backends and bsdtar for yami-files, and ghostty. Optional extras (DDC/CI brightness, night light, OCR and QR codes,
+  video thumbnails, sshfs, phone integration (yami-connect, Android and iPhone file transfer) and camera access) are left out; add them to the list when needed. Fonts, codecs, virtualization, network and hardware packages are the same as in the GUI image.
 - **Build scripts:** `build_files/yami/` runs the desktop-independent steps of `build_files/gui/` (keymap, system files, VS Code, Zed, trivy-scanner,
   harper-pad, yaml-schema-router, services, initramfs) and replaces the KDE-only one (KGlance). It then installs yami (`10-yami.sh`) and enables greetd.
   A change in `build_files/gui/` therefore rebuilds both GUI images.
@@ -53,8 +53,26 @@ the same step a distribution package does ([upstream packaging notes](https://gi
 - **niri is Fedora's** (26.04 or newer, checked at build time). yami's own patched build, [yami-niri](https://github.com/Trendorin/yami-niri), is not in the
   image: it is compiled with `target-cpu=native`, which does not belong in an image built on a CI runner. Without it there is no tearing for games, no realtime compositor thread and
   no stream curtain; everything else works on stock niri.
+- **Declared settings:** `/usr/share/yami-bootc/settings.json` lists yami settings (key to JSON value, keys as in `yami-shell config list`). The user-setup hook `13-yami-settings.sh` applies them to `~/.config/yami/shell.json` at every boot with `yami-shell config set`, so a declared key follows the image and a change to it in yami's settings does not last. Every other key stays the user's. The system keymap (`/etc/X11/xorg.conf.d/00-keyboard.conf`, `/etc/vconsole.conf`) is declared in the image the same way.
+- **Image-owned niri settings:** `/usr/share/yami-bootc/niri.kdl` (named workspaces `web`, `term`, `code` with window rules for Zen, ghostty and Zed). The user-setup hook `14-yami-niri-include.sh` includes it in `~/.config/niri/config.kdl` right after yami's include line, so it wins over yami's look and anything the user writes below still wins over it.
 - **First login:** yami's autostart entry starts the shell and its first-run setup, which connects it to niri's config. Settings are per user, in `~/.config/yami`.
 - **Power profiles:** the image uses TLP (`tlp-pd`) and removes power-profiles-daemon, as the GUI image does.
+
+## Keeping local changes in git
+
+The image owns what it declares; anything else on a machine is not in git.
+
+| What | Where it is declared | After a local change |
+|---|---|---|
+| yami settings | `system_files/homeserver-yami/usr/share/yami-bootc/settings.json` | A declared key is re-applied at every boot, so a local change to it does not last. A key that is not declared stays on that machine only. |
+| niri workspaces, window rules, binds | `system_files/homeserver-yami/usr/share/yami-bootc/niri.kdl` | Lines in `~/.config/niri/config.kdl` stay on that machine only. |
+| System keymap, console font | `etc/X11/xorg.conf.d/00-keyboard.conf`, `build_files/yami/21-systemd.sh` | Image only. |
+
+To move a local change into git:
+
+1. List what differs from yami's defaults: `yami-shell config list | grep '^\*'`. Compare it with `settings.json`.
+2. Copy new or changed keys into `settings.json` (key to JSON value, as `yami-shell config get KEY` prints it). Put niri rules and binds in `niri.kdl`, with app ids from `niri msg windows`.
+3. Open a pull request, merge it, then `bootc upgrade` and reboot.
 
 ## CI
 
