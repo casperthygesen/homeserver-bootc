@@ -2,13 +2,6 @@
 // 14-yami-niri-include.sh. Lines the user writes below that include still win.
 // app ids: `niri msg windows`.
 
-// Super on its own opens the launcher; it does not fire when another key is pressed with it, so Super+<key> shortcuts keep working
-binds {
-    Mod {
-        release { spawn "yami-shell" "msg" "launcher"; }
-    }
-}
-
 // Three named workspaces, in this order (Mod+1, Mod+2, Mod+3)
 workspace "web"
 workspace "term"
