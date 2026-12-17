@@ -13,3 +13,9 @@ systemctl enable greetd.service
 # vconsole.conf already holds KEYMAP=dk from the GUI scripts.
 echo "FONT=ter-v32n" >> /etc/vconsole.conf
 test -f /usr/lib/kbd/consolefonts/ter-v32n.psf.gz
+
+# Notify the user when the nightly upgrade has staged an image (user timer, see yami-bootc/notify-staged-update)
+systemctl --global enable yami-bootc-update-notice.timer
+
+# nfs-utils pulls these in for Kerberos NFS, which this image does not use; gssproxy fails at every boot without a Kerberos setup
+systemctl mask gssproxy.service auth-rpcgss-module.service

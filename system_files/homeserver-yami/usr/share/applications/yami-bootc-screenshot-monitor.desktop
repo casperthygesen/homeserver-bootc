@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot: monitor
+Comment=Capture the whole monitor (yami-shot)
+Exec=yami-shell msg screenshot screen
+Icon=applets-screenshooter
+Terminal=false
+Categories=Utility;
+Keywords=screenshot;screen;capture;monitor;

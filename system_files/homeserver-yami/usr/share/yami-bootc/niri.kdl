@@ -10,14 +10,20 @@ workspace "code"
 // 1: the browser, maximized
 window-rule {
     match app-id=r#"^zen$"#
+    exclude title=r#"^Picture-in-Picture$"#
     open-on-workspace "web"
+    open-floating false
     open-maximized true
 }
 
-// 2: terminals, two side by side (every new one is a half-width column)
+// 2: terminals, two side by side (every new one is a half-width column); two start with the session
+spawn-at-startup "ghostty"
+spawn-at-startup "ghostty"
+
 window-rule {
     match app-id=r#"^(com\.mitchellh\.ghostty|dev\.ghostty\.Ghostty|ghostty)$"#
     open-on-workspace "term"
+    open-floating false
     default-column-width { proportion 0.5; }
 }
 
@@ -25,5 +31,14 @@ window-rule {
 window-rule {
     match app-id=r#"^dev\.zed\.Zed$"#
     open-on-workspace "code"
+    open-floating false
     open-maximized true
+}
+
+// Other apps: stay in the tiling layout. btop is a ghostty window and follows the terminal rule above.
+window-rule {
+    match app-id=r#"^(code|Code)$"#
+    match app-id=r#"^io\.github\.casperthygesen\.harper-pad$"#
+    match app-id=r#"^io\.github\.cthtrifork\.trivy-scanner$"#
+    open-floating false
 }

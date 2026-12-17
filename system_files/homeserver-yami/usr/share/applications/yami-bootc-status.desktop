@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OS status (bootc)
+Comment=Show the booted, staged and rollback OS images
+Exec=ghostty --wait-after-command=true -e sudo bootc status
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;
+Keywords=bootc;status;os;image;rollback;

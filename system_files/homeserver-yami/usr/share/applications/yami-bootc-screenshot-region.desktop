@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot: region
+Comment=Select an area of the screen (yami-shot)
+Exec=yami-shell msg screenshot
+Icon=applets-screenshooter
+Terminal=false
+Categories=Utility;
+Keywords=screenshot;screen;capture;region;snip;

@@ -12,6 +12,7 @@
   "stacking": false,
   "winGap": 10,
   "winBorder": 3,
+  "titlebars": false,
   "focusFollowsMouse": false,
   "dock": false,
   "barLeft": ["workspaces"],

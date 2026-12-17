@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot: window
+Comment=Capture the focused window (yami-shot)
+Exec=yami-shell msg screenshot window
+Icon=applets-screenshooter
+Terminal=false
+Categories=Utility;
+Keywords=screenshot;screen;capture;window;
