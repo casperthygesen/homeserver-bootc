@@ -51,6 +51,7 @@ the same step a distribution package does ([upstream packaging notes](https://gi
   other program with `stage.sh --only`): it runs its own niri, which needs a GPU with a GL allocator, and it has no text fallback while that niri runs without a monitor.
   A text greeter shows up on any display, including the QEMU test VM. yami's login-screen settings do not apply.
 - **SELinux labels under `/var`:** the image build leaves some `/var` directories as `var_t`, which the daemon that owns them may not write. `usr/lib/tmpfiles.d/selinux-labels.conf` (shared by all images) restores the policy label on `/var/cache/libvirt` and `/var/cache/bpf`; the GUI images' `alsa-state.conf` creates `/var/lib/alsa`, which `alsa_t` cannot create inside `/var/lib`.
+- **Camera:** the laptop camera (Intel IPU6) works through libcamera and PipeWire; the raw `ipu6` V4L2 nodes do not. `opt/zen/defaults/pref/camera.js` sets `media.webrtc.camera.allow-pipewire` to `true` as a default, so Zen lists the libcamera cameras. The two sensors are `ov01a10` (colour) and `ov01a1b` (raw, probably infrared).
 - **niri is Fedora's** (26.04 or newer, checked at build time). yami's own patched build, [yami-niri](https://github.com/Trendorin/yami-niri), is not in the
   image: it is compiled with `target-cpu=native`, which does not belong in an image built on a CI runner. Without it there is no tearing for games, no realtime compositor thread and
   no stream curtain; everything else works on stock niri.
