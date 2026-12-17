@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch for a staged OS update
+ConditionPathExists=/run/ostree-booted
+
+[Path]
+PathChanged=/run/yami-bootc/update-staged
+Unit=yami-bootc-update-notice.service
+
+[Install]
+WantedBy=default.target

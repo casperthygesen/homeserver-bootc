@@ -1,0 +1,13 @@
+#!/usr/bin/bash
+# Run in the user session when the marker changes and at login. Notifies once per staged version.
+set -euo pipefail
+
+marker=/run/yami-bootc/update-staged
+seen="${XDG_RUNTIME_DIR:-/tmp}/yami-bootc-update-notified"
+
+[ -s "$marker" ] || exit 0
+version="$(cat "$marker")"
+[ "$(cat "$seen" 2>/dev/null || true)" = "$version" ] && exit 0
+
+notify-send -a "OS update" "OS update staged" "$version is ready. Reboot to apply it."
+printf '%s\n' "$version" >"$seen"

@@ -82,10 +82,18 @@ for b in niri xwayland-satellite greetd tuigreet niri-session yami yami-shell ya
 done
 rpm -q adw-gtk3-theme qt6ct adwaita-icon-theme >/dev/null
 rpm -q pipewire-plugin-libcamera libcamera-ipa >/dev/null
+# screenshot entries in the launcher
+grep -q '^Exec=yami-shell msg screenshot' /usr/share/applications/yami-bootc-screenshot-region.desktop /usr/share/applications/yami-bootc-screenshot-monitor.desktop /usr/share/applications/yami-bootc-screenshot-window.desktop
 # launcher entries that run bootc in ghostty
 for f in yami-bootc-upgrade yami-bootc-status; do
     grep -q '^Exec=ghostty .*sudo bootc ' "/usr/share/applications/$f.desktop"
 done
+# a staged OS update reaches the user: marker script (root), user units
+test -x /usr/libexec/yami-bootc/note-staged-update
+test -x /usr/libexec/yami-bootc/notify-staged-update
+/usr/libexec/yami-bootc/note-staged-update
+systemctl --global is-enabled yami-bootc-update-notice.path yami-bootc-update-notice.service >/dev/null
+grep -q 'note-staged-update' /usr/lib/systemd/system/bootc-fetch-apply-updates.service.d/yami-staged-marker.conf
 # the kernel console (tuigreet) uses the large console font, not the 8x16 default
 grep -qx 'FONT=ter-v32n' /etc/vconsole.conf
 test -f /usr/lib/kbd/consolefonts/ter-v32n.psf.gz
@@ -108,6 +116,10 @@ HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" bash /usr/share/b
 }
 [ "$(HOME="$settings_home" XDG_CONFIG_HOME="$settings_home/.config" yami-shell config get fontUi)" = '"sans"' ] || {
     echo "the declared fontUi did not reach shell.json"
+    exit 1
+}
+[ "$(jq -r .terminal "$settings_home/.config/yami/files.json")" = ghostty ] || {
+    echo "the declared yami-files terminal did not reach files.json"
     exit 1
 }
 rm -rf "$settings_home"
