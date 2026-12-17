@@ -81,6 +81,7 @@ for b in niri xwayland-satellite greetd tuigreet niri-session yami yami-shell ya
     }
 done
 rpm -q adw-gtk3-theme qt6ct adwaita-icon-theme >/dev/null
+rpm -q pipewire-plugin-libcamera libcamera-ipa >/dev/null
 # the kernel console (tuigreet) uses the large console font, not the 8x16 default
 grep -qx 'FONT=ter-v32n' /etc/vconsole.conf
 test -f /usr/lib/kbd/consolefonts/ter-v32n.psf.gz

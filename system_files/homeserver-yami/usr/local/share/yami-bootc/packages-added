@@ -144,5 +144,8 @@ wireplumber
 alsa-sof-firmware
 # thunderbolt
 bolt
-# webcam
+# webcam: the IPU6 sensor is only a raw V4L2 pipeline; libcamera (software ISP) turns it into a camera that PipeWire offers to apps
 intel-vsc-firmware
+pipewire-plugin-libcamera
+libcamera-ipa
+libcamera-tools
