@@ -1,6 +1,6 @@
 # Image signing
 
-The OS images (`ghcr.io/casperthygesen/homeserver-bootc/homeserver-bootc`, `homeserver-gui-bootc` and `claude-vm-bootc`, and the
+The OS images (`ghcr.io/casperthygesen/homeserver-bootc/homeserver-bootc`, `homeserver-gui-bootc`, `homeserver-yami-bootc` and `claude-vm-bootc`, and the
 `hello` test image) are signed with a cosign key pair when they are built on `main`. The hosts refuse an image of ours that is not
 signed by it. The KubeVirt disks `homeserver-containerdisk` and `claude-vm-containerdisk` are signed the same way by their publish workflows
 (`publish-*-containerdisk.yaml`, run by hand); nothing enforces the signature on them, it lets a consumer verify them. The same scheme signs the images of

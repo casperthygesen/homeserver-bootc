@@ -8,9 +8,10 @@ Fedora bootc (`fedora-bootc:45`) images for a home server, built and published b
 | --- | --- | --- |
 | `homeserver.containerfile` | Headless home server | [docs/homeserver](docs/homeserver/README.md) |
 | `homeserver-gui.containerfile` | Home server with GUI | [docs/homeserver-gui](docs/homeserver-gui/README.md) |
+| `homeserver-yami.containerfile` | Home server with GUI, niri and the yami shell instead of KDE Plasma | [docs/homeserver-yami](docs/homeserver-yami/README.md) |
 | `claude-vm.containerfile` | VM that runs Claude Code Remote Control | [docs/claude-vm](docs/claude-vm/README.md) |
 
-The first two bake secrets into the image and must stay private. `claude-vm` is built without any.
+The first three bake secrets into the image and must stay private. `claude-vm` is built without any.
 
 To build a `claude-vm` disk image yourself, see [docs/claude-vm](docs/claude-vm/README.md#build-a-disk-image).
 

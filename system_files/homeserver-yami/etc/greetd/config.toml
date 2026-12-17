@@ -1,0 +1,7 @@
+# The login screen: greet-session starts niri with yami-greet inside it and falls back to greetd's text greeter when either cannot start
+[terminal]
+vt = 1
+
+[default_session]
+command = "/usr/libexec/yami/greet-session"
+user = "greetd"
