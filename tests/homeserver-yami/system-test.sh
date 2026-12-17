@@ -110,6 +110,15 @@ grep -qx 'user = "greetd"' /etc/greetd/config.toml
     echo "the greeter does not start on the first user and the niri session"
     exit 1
 }
+# the GPU userspace niri needs
+rpm -q mesa-dri-drivers mesa-libEGL libva-intel-media-driver >/dev/null
+# the configs greet-session hands to niri at every start (the full one, then the plain fallback)
+cfg="$(mktemp --suffix=.kdl)"
+yami-greet kdl >"$cfg"
+niri validate -c "$cfg"
+yami-greet kdl --plain >"$cfg"
+niri validate -c "$cfg"
+rm -f "$cfg"
 # the file dialog of every app is yami-files
 grep -qx 'inode/directory=yami-files.desktop' /etc/xdg/mimeapps.list
 test -e /usr/share/xdg-desktop-portal/portals/yami.portal
