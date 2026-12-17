@@ -11,7 +11,7 @@ Plasma and SDDM. Back to the [main README](../../README.md).
 
 ```mermaid
 flowchart TD
-    GUI["homeserver-gui parts<br/>(system files, VS Code, Zed, trivy-scanner,<br/>harper-pad, yaml-schema-router, Plymouth, dracut)"] --> IMG
+    GUI["homeserver-gui parts<br/>(system files, Zed, trivy-scanner,<br/>harper-pad, yaml-schema-router, Plymouth, dracut)"] --> IMG
     HS["homeserver image<br/>(files, tools, secrets, services)"] --> IMG
     BASE["fedora-bootc:45"] --> IMG
     subgraph IMG["homeserver-yami image (PRIVATE: same baked secrets)"]
@@ -33,7 +33,7 @@ flowchart TD
   (no Plasma, SDDM, KDE apps, kwallet or plasma-nm) and with niri, greetd with tuigreet, the commands the shell runs (grim, wl-clipboard, cliphist, playerctl,
   brightnessctl, pactl and parec from pulseaudio-utils), mpv-libs for yami-play, the gvfs backends and bsdtar for yami-files, and ghostty. Optional extras (DDC/CI brightness, night light, OCR and QR codes,
   video thumbnails, sshfs, phone integration (yami-connect, Android and iPhone file transfer) and camera access) are left out; add them to the list when needed. Fonts, codecs, virtualization, network and hardware packages are the same as in the GUI image.
-- **Build scripts:** `build_files/yami/` runs the desktop-independent steps of `build_files/gui/` (keymap, system files, VS Code, Zed, trivy-scanner,
+- **Build scripts:** `build_files/yami/` runs the desktop-independent steps of `build_files/gui/` (keymap, system files, Zed, trivy-scanner,
   harper-pad, yaml-schema-router, services, initramfs) and replaces the KDE-only one (KGlance). It then installs yami (`10-yami.sh`) and enables greetd.
   A change in `build_files/gui/` therefore rebuilds both GUI images.
 - **Hostname:** `yami-homeserver`. The default file manager is yami-files.
