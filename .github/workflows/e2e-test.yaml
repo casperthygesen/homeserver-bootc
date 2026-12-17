@@ -127,15 +127,9 @@ jobs:
       - name: Boot QEMU (headless) with SSH forward
         env:
           DISK: ${{ steps.create-vmdk.outputs.path }}
-          IMAGE: ${{ inputs.image }}
         run: | #sh
           set -e
-          # niri (homeserver-yami) finds no GL allocator on QEMU's default standard VGA, so its login screen has no
-          # monitor to draw on; a virtio GPU gets the software renderer. Other images keep the default.
-          gpu=()
-          if [ "$IMAGE" = "homeserver-yami" ]; then gpu=(-vga none -device virtio-vga); fi
           sudo qemu-system-x86_64 \
-            "${gpu[@]}" \
             -name bootc-vm \
             -enable-kvm \
             -cpu host \

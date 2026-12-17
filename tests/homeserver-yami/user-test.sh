@@ -20,5 +20,7 @@ echo "== System Auth =="
 python3 - <<EOF
 import pam
 p = pam.pam()
-print("OK" if p.authenticate("$WHOAMI", "Password") else "FAIL")
+ok = p.authenticate("$WHOAMI", "Password")
+print("OK" if ok else "FAIL")
+raise SystemExit(0 if ok else 1)
 EOF
