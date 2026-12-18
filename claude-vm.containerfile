@@ -8,7 +8,7 @@ COPY build_files/ /build_files/
 
 FROM base AS final
 
-ARG CLAUDE_CODE_VERSION=2.1.347 # renovate: datasource=npm depName=@anthropic-ai/claude-code
+ARG CLAUDE_CODE_VERSION=2.1.348 # renovate: datasource=npm depName=@anthropic-ai/claude-code
 ARG PLAYWRIGHT_VERSION=1.66.0 # renovate: datasource=npm depName=playwright
 ARG LIGHTHOUSE_VERSION=13.8.0 # renovate: datasource=npm depName=lighthouse
 
