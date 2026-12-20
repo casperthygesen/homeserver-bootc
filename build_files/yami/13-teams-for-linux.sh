@@ -8,7 +8,7 @@ set -ouex pipefail
 # The release publishes no signature; the download is checked against the SHA-256 that GitHub records for the release asset.
 # The RPM is not used: it has no SIZE tag, which chunkah, the layer splitter of the image build, cannot read.
 # The launcher entry is system_files/homeserver-yami/usr/share/applications/teams-for-linux.desktop; the libraries are in packages-added.
-TEAMS_FOR_LINUX_VERSION="v2.35.0" # renovate: datasource=github-releases depName=IsmaelMartinez/teams-for-linux
+TEAMS_FOR_LINUX_VERSION="v2.35.1" # renovate: datasource=github-releases depName=IsmaelMartinez/teams-for-linux
 
 repo="IsmaelMartinez/teams-for-linux"
 tarball="teams-for-linux-${TEAMS_FOR_LINUX_VERSION#v}.tar.gz"
