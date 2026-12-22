@@ -99,6 +99,13 @@ extract "$KUBELOGIN_ZIP"
 ln -sf "$BIN_DIR/kubelogin" "$BIN_DIR/kubectl-oidc_login"
 "$BIN_DIR/kubelogin" completion bash >"$COMPLETION_DIR/kubelogin"
 
+log "Installing pinniped"
+PINNIPED_VERSION="v0.48.0" # renovate: datasource=github-releases depName=vmware/pinniped
+PINNIPED_BIN="$(tmp_name pinniped "$PINNIPED_VERSION" bin)"
+download_if_missing_cmd "$PINNIPED_BIN" /ctx/build_files/github-release-url.sh vmware/pinniped "pinniped-cli-${MACHINE}-${PLATFORM_ARCH}" "$PINNIPED_VERSION"
+install -o root -g root -m 0755 "$PINNIPED_BIN" "$BIN_DIR/pinniped"
+"$BIN_DIR/pinniped" completion bash >"$COMPLETION_DIR/pinniped"
+
 log "Installing kubectl virt"
 KUBEVIRT_VERSION="v1.10.0" # renovate: datasource=github-releases depName=kubevirt/kubectl-virt-plugin
 mkdir -p /tmp/kubectl-virt
@@ -304,7 +311,7 @@ log "Verifying installed binaries"
 EXPECTED_BINS=(
     act age copa cosign crane fresh flux flux-operator-mcp flux-schema gh helm jq k9s kind kubecolor kubectl
     kubectl-cnpg kubectl-df-pv kubectl-oidc_login kubectl-virt kubelogin kustomize lazydocker
-    lazygit lazyjournal mkcert numr omnictl shfmt sops talosctl tldr virtctl witr yq
+    lazygit lazyjournal mkcert numr omnictl pinniped shfmt sops talosctl tldr virtctl witr yq
 )
 MISSING_BINS=()
 for bin in "${EXPECTED_BINS[@]}"; do
