@@ -23,6 +23,8 @@ Environment=XDG_RUNTIME_DIR=/run/claude-vm-podman-run/%i
 # Root-owned settings: the agent users cannot change them. No SELinux label separation (the kernel's file permissions are the
 # boundary here, and containers must read the workspace); cgroupfs because there is no systemd user manager.
 Environment=CONTAINERS_CONF=/usr/share/claude-vm/podman-containers.conf
+# podman-service-bin: a systemd-run that needs no user manager, for the DNS of podman networks (see the script).
+Environment=PATH=/usr/libexec/claude-vm/podman-service-bin:/usr/local/bin:/usr/bin
 RuntimeDirectory=claude-vm-podman-run/%i
 RuntimeDirectoryMode=0700
 ExecStart=/usr/bin/podman system service --time=0 unix:///run/claude-vm-podman/%i/podman.sock
