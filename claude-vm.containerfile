@@ -10,7 +10,7 @@ FROM base AS final
 
 ARG CLAUDE_CODE_VERSION=2.1.353 # renovate: datasource=npm depName=@anthropic-ai/claude-code
 ARG PLAYWRIGHT_VERSION=1.66.1 # renovate: datasource=npm depName=playwright
-ARG LIGHTHOUSE_VERSION=13.9.0 # renovate: datasource=npm depName=lighthouse
+ARG LIGHTHOUSE_VERSION=13.9.1 # renovate: datasource=npm depName=lighthouse
 
 # Tooling Claude can use: bash, python (+pip), node (+npm), go, make, rootless podman (+ podman-compose, the provider behind
 # `podman compose`), plus linters/formatters
