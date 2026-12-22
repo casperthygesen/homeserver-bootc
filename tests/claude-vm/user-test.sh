@@ -255,4 +255,14 @@ agent_podman run --rm --pull=never --network=host --cap-add=NET_ADMIN "$alpine" 
 agent_podman run --rm --pull=never --network=host --privileged "$alpine" sh -c 'ip addr add 198.18.0.9/32 dev lo' >/dev/null 2>&1 && { echo "a privileged container changed the host's network"; exit 1; }
 if ip -4 addr show dev lo | grep -qF 198.18.0.9; then echo "a container added an address to the host's lo"; exit 1; fi
 
+echo "--- containers on a network of their own find each other by name, behind the same proxy ---"
+agent_podman network create test-net >/dev/null
+agent_podman run -d --name test-web --network test-net --pull=never "$alpine" sh -c 'while true; do printf "HTTP/1.0 200 OK\r\n\r\nfrom-web\n" | nc -l -p 8080; done' >/dev/null
+agent_podman run --rm --network test-net --pull=never "$img" curl -sS --retry 10 --retry-delay 1 --retry-all-errors http://test-web:8080 | grep -x from-web
+agent_podman run --rm --network test-net --pull=never "$img" curl -sS --max-time 20 -o /dev/null https://github.com
+container_blocked --network test-net "$img" curl -sSf --max-time 10 -o /dev/null https://example.com
+container_blocked --network test-net "$img" curl -sSf --max-time 10 -o /dev/null https://1.1.1.1
+agent_podman rm -f -t 0 test-web >/dev/null
+agent_podman network rm test-net >/dev/null
+
 echo "✅ User testing finished"

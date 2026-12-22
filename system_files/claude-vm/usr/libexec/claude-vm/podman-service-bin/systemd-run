@@ -1,0 +1,9 @@
+#!/usr/bin/bash
+# Only claude-vm-podman@<agent>.service has this on its PATH. To give a network its DNS, netavark starts aardvark-dns with
+# `systemd-run -q --scope --user <command>` on every system that systemd booted, and has no setting for it. The podman users have no
+# systemd user manager, so the real systemd-run fails and with it every container on a network of its own. This runs the command as it
+# is: aardvark-dns puts itself in the background and stays in the cgroup of the service, like the containers.
+set -euo pipefail
+
+while [[ "${1:-}" == -* ]]; do shift; done
+exec "$@"
