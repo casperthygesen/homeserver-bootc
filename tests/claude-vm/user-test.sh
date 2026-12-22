@@ -257,7 +257,7 @@ if ip -4 addr show dev lo | grep -qF 198.18.0.9; then echo "a container added an
 
 echo "--- containers on a network of their own find each other by name, behind the same proxy ---"
 agent_podman network create test-net >/dev/null
-agent_podman run -d --name test-web --network test-net --pull=never "$alpine" sh -c 'echo from-web > /tmp/index.html && httpd -f -p 8080 -h /tmp' >/dev/null
+agent_podman run -d --name test-web --network test-net --pull=never "$alpine" sh -c 'while true; do printf "HTTP/1.0 200 OK\r\n\r\nfrom-web\n" | nc -l -p 8080; done' >/dev/null
 agent_podman run --rm --network test-net --pull=never "$img" curl -sS --retry 10 --retry-delay 1 --retry-all-errors http://test-web:8080 | grep -x from-web
 agent_podman run --rm --network test-net --pull=never "$img" curl -sS --max-time 20 -o /dev/null https://github.com
 container_blocked --network test-net "$img" curl -sSf --max-time 10 -o /dev/null https://example.com
