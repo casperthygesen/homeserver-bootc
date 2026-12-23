@@ -287,21 +287,13 @@ install -o root -g root -m 0755 "$TEALDEER_BIN" "$BIN_DIR/tldr"
 cp "${TEALDEER_BIN}_bash_tealdeer" "$COMPLETION_DIR/tldr"
 
 log "Preseeding tldr pages"
-# Copied into each user's cache by the 14-tldr-cache user-setup hook, so `tldr` works offline from first boot.
-# tldr-pages re-uploads the assets of its latest release daily, so the zip and its checksums are fetched together
-# rather than pinned or kept in the download cache.
-TLDR_WORK="$(mktemp -d)"
-TLDR_BASE="https://github.com/tldr-pages/tldr/releases/latest/download"
-fetch "$TLDR_WORK/tldr-pages.en.zip" "$TLDR_BASE/tldr-pages.en.zip"
-fetch "$TLDR_WORK/tldr.sha256sums" "$TLDR_BASE/tldr.sha256sums"
-verify "$TLDR_WORK/tldr-pages.en.zip" tldr-pages.en.zip "$TLDR_WORK/tldr.sha256sums"
-# Same layout as tealdeer's own cache (<cache_dir>/tldr-pages/pages.<lang>)
-TLDR_PAGES_DIR=/usr/share/tealdeer/tldr-pages/pages.en
-mkdir -p "$TLDR_PAGES_DIR"
-unzip -q "$TLDR_WORK/tldr-pages.en.zip" -d "$TLDR_PAGES_DIR"
-chmod -R u=rwX,go=rX /usr/share/tealdeer
-rm -rf "$TLDR_WORK"
-"$BIN_DIR/tldr" --override-config 'directories.cache_dir = "/usr/share/tealdeer"' --quiet --raw find >/dev/null
+# Read in place via ~/.config/tealdeer/config.toml (dotfiles). Not pinned: tldr-pages re-uploads its latest release daily.
+TLDR_URL="https://github.com/tldr-pages/tldr/releases/latest/download"
+fetch /tmp/tldr-pages.en.zip "$TLDR_URL/tldr-pages.en.zip"
+fetch /tmp/tldr.sha256sums "$TLDR_URL/tldr.sha256sums"
+verify /tmp/tldr-pages.en.zip tldr-pages.en.zip /tmp/tldr.sha256sums
+mkdir -p /usr/share/tealdeer/tldr-pages
+unzip -q /tmp/tldr-pages.en.zip -d /usr/share/tealdeer/tldr-pages/pages.en
 
 log "Installing fresh-editor"
 FRESH_VERSION="v0.5.13" # renovate: datasource=github-releases depName=sinelaw/fresh

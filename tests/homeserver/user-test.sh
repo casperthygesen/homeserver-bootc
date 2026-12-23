@@ -17,7 +17,6 @@ echo "GitHub token fingerprint: $(head -c7 "$TOKEN_FILE")********"
 gh auth status && echo "✅ Github CLI is ready"
 
 echo "== tldr =="
-# the cache is seeded from the image, so this must work without `tldr --update`
 tldr --quiet --raw find >/dev/null && echo "✅ tldr pages are cached"
 
 echo "== Podman =="
