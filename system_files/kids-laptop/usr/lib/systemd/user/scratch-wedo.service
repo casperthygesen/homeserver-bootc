@@ -1,0 +1,13 @@
+[Unit]
+Description=Scratch Link replacement for LEGO WeDo 2.0
+# Not for the login screen's user
+ConditionUser=!@system
+
+[Service]
+ExecStart=/usr/libexec/kids-laptop/scratch-wedo
+# Also covers starting before scratch-wedo-hosts.service has run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

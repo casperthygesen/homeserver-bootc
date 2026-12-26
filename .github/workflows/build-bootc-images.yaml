@@ -20,6 +20,7 @@ on:
           - homeserver-gui
           - homeserver-yami
           - claude-vm
+          - kids-laptop
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
     branches:
@@ -40,7 +41,7 @@ jobs:
     # e2e.yaml, which tests the images this workflow already built instead of rebuilding them. Renovate adds several
     # other labels right after opening a PR; each of those started a duplicate run that the concurrency
     # group of the image job then cancelled mid-build. Skipping here skips the image jobs too (needs).
-    if: ${{ github.event.action != 'labeled' || contains(fromJSON('["push","gui","yami","vm"]'), github.event.label.name) }}
+    if: ${{ github.event.action != 'labeled' || contains(fromJSON('["push","gui","yami","vm","kids"]'), github.event.label.name) }}
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
@@ -67,6 +68,7 @@ jobs:
               - '!build_files/gui/**'
               - '!build_files/yami/**'
               - '!build_files/claude-vm/**'
+              - '!build_files/kids-laptop/**'
               - '!build_files/claude-vm-utilities.sh' # only the VM runs it
               - 'cosign.pub'
               - 'policy.json'
@@ -89,6 +91,7 @@ jobs:
               - 'build_files/**'
               - '!build_files/yami/**'
               - '!build_files/claude-vm/**'
+              - '!build_files/kids-laptop/**'
               - '!build_files/claude-vm-utilities.sh'
               - 'cosign.pub'
               - 'policy.json'
@@ -103,6 +106,7 @@ jobs:
               - 'system_files/homeserver-gui/**'
               - 'build_files/**'
               - '!build_files/claude-vm/**'
+              - '!build_files/kids-laptop/**'
               - '!build_files/claude-vm-utilities.sh'
               - 'cosign.pub'
               - 'policy.json'
@@ -119,6 +123,18 @@ jobs:
               - 'system_files/homeserver/etc/containers/registries.d/**'
               - 'build_files/claude-vm-utilities.sh'
               - 'build_files/download-lib.sh' # sourced by claude-vm-utilities.sh
+              - '!**/*.md' # docs never change an image
+
+            kids-laptop:
+              - 'system_files/kids-laptop/**'
+              - 'build_files/kids-laptop/**'
+              - 'kids-laptop.containerfile'
+              # the signature policy, its key, the registry config and the RPM Fusion repo files it copies
+              - 'cosign.pub'
+              - 'policy.json'
+              - 'system_files/homeserver/etc/containers/registries.d/**'
+              - 'system_files/homeserver-gui/etc/yum.repos.d/rpmfusion-nonfree*'
+              - 'system_files/homeserver-gui/etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-nonfree-*'
               - '!**/*.md' # docs never change an image
 
       - name: Pick images to build
@@ -151,7 +167,7 @@ jobs:
             base_ts=$(created "$BASE_IMAGE")
             now=$(date +%s)
             IMAGES='[]'
-            for img in homeserver:homeserver-bootc homeserver-gui:homeserver-gui-bootc homeserver-yami:homeserver-yami-bootc claude-vm:claude-vm-bootc; do
+            for img in homeserver:homeserver-bootc homeserver-gui:homeserver-gui-bootc homeserver-yami:homeserver-yami-bootc claude-vm:claude-vm-bootc kids-laptop:kids-laptop-bootc; do
               ts=$(created "$IMAGE_PREFIX/${img#*:}:latest" "$REGISTRY_USER:$REGISTRY_TOKEN")
               if [ -n "$ts" ] && [ -n "$base_ts" ] && [ "$ts" -ge "$base_ts" ] \
                 && [ $(( (now - ts) / 86400 )) -lt "$MAX_AGE_DAYS" ]; then
@@ -166,12 +182,12 @@ jobs:
             IMAGES=$(jq -cn --arg i "$OVERRIDE_IMAGE" '[$i]')
           fi
           if [ "$FORCE" == "true" ]; then
-            IMAGES='["homeserver","homeserver-gui","homeserver-yami","claude-vm"]'
+            IMAGES='["homeserver","homeserver-gui","homeserver-yami","claude-vm","kids-laptop"]'
           fi
           # Opt-in for the other images on a PR: label it `gui` (the large image, built on the self-hosted runner),
-          # `yami` (homeserver-yami, built on a hosted runner) or `vm` (claude-vm)
+          # `yami` (homeserver-yami, built on a hosted runner) `vm` (claude-vm) or `kids` (kids-laptop)
           if [ "$EVENT_NAME" == "pull_request" ]; then
-            for opt in gui:homeserver-gui yami:homeserver-yami vm:claude-vm; do
+            for opt in gui:homeserver-gui yami:homeserver-yami vm:claude-vm kids:kids-laptop; do
               if jq -e --arg l "${opt%%:*}" 'index($l)' <<< "$PR_LABELS" > /dev/null; then
                 IMAGES=$(jq -c --arg i "${opt#*:}" 'if index($i) then . else . + [$i] end' <<< "$IMAGES")
               fi

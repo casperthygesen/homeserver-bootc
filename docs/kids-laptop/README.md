@@ -1,0 +1,56 @@
+# kids-laptop
+
+`kids-laptop.containerfile` builds `kids-laptop-bootc`: a children's laptop with KDE Plasma, Scratch with LEGO WeDo 2.0
+and Minecraft, made for a MacBook Pro Retina 15" from 2013 (MacBookPro10,1). It contains no secrets and shares no files
+with the home server apart from the image signature setup and the RPM Fusion repository definitions. Back to the
+[main README](../../README.md).
+
+## What is in it
+
+| Part | Why |
+| --- | --- |
+| Broadcom `wl` driver, built for the image's kernel | The BCM4331 Wi-Fi |
+| `nouveau` (Mesa) | The GT 650M is a Kepler card, which NVIDIA's current drivers do not support |
+| `mbpfan` | Spins the fans up earlier than the firmware does |
+| [`scratch-link-bleak`](https://github.com/rril/scratch-link-bleak) | Stands in for Scratch Link, which does not exist for Linux |
+| Chromium | Scratch, with a policy that lets `scratch.mit.edu` reach the bridge on this computer |
+| [Prism Launcher](https://prismlauncher.org) (Flathub, installed at boot) | Minecraft Java Edition |
+
+It upgrades itself at night (`bootc upgrade`) and applies the upgrade at the next reboot.
+
+## Install
+
+1. Make the `kids-laptop-bootc` package public on GitHub, or the laptop cannot pull upgrades without a login.
+2. Run the **Create VMDK image** workflow with type `iso`, image `kids-laptop-bootc` and config
+   `config-interactive.toml`.
+3. Write the ISO to a USB stick, hold <kbd>Option</kbd> while the Mac starts and pick the stick. Create the user in the
+   installer.
+4. Log in and connect to Wi-Fi. Prism Launcher installs within a few minutes.
+
+## LEGO WeDo 2.0
+
+1. Open **Scratch (LEGO WeDo)** from the menu.
+2. Add the **LEGO Education WeDo 2.0** extension.
+3. Press the green button on the hub, then pick it in Scratch. Do not pair it in the Bluetooth settings.
+
+The bridge starts at login and trusts only its own certificate, in that user's Chromium. It does not check which web page
+connects to it, so any page open in a browser that trusts the certificate could drive the hub.
+
+```bash
+systemctl --user status scratch-wedo      # the bridge
+journalctl --user -u scratch-wedo -f      # what it sees
+wedo-hub-test                             # light up the three hubs at home and run the motor on port A
+wedo-hub-test ADDRESS [ADDRESS ...]       # the same for other hubs
+wedo-hub-test --list                      # list the hubs in reach
+```
+
+## Minecraft
+
+Sign in to Prism Launcher with the Microsoft account that owns Minecraft Java Edition. Newer Minecraft versions render
+with Vulkan and fall back to OpenGL on hardware without it, which is what this laptop should expect; if a version does
+not start, choose an older one.
+
+## Temperature
+
+The CPU should not sit near 100 °C. `sensors` shows it; if it stays that high with `mbpfan` running, the fans and heat
+sink need cleaning and probably new thermal paste.

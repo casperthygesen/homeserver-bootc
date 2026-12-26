@@ -1,0 +1,12 @@
+[Unit]
+Description=Fan control for Apple laptops
+# Does nothing on other hardware
+ConditionPathExists=/sys/devices/platform/applesmc.768
+After=systemd-modules-load.service
+
+[Service]
+ExecStart=/usr/bin/mbpfan -f
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

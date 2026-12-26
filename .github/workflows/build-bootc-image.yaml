@@ -7,7 +7,7 @@ on:
   workflow_call:
     inputs:
       image:
-        description: "Image to build (homeserver|homeserver-gui|homeserver-yami|claude-vm)"
+        description: "Image to build (homeserver|homeserver-gui|homeserver-yami|claude-vm|kids-laptop)"
         required: true
         type: string
 

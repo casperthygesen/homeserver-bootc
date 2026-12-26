@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+exec /usr/lib/scratch-wedo/bin/python -I /usr/share/kids-laptop/wedo-hub-test.py "$@"

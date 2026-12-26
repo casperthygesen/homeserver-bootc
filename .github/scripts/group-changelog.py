@@ -29,6 +29,8 @@ GROUPS = {
                         "tests/homeserver-yami/"],
     "Claude VM": ["claude-vm.containerfile", "system_files/claude-vm/", "build_files/claude-vm/",
                   "build_files/claude-vm-utilities.sh", "docs/claude-vm/", "tests/claude-vm/"],
+    "Kids laptop": ["kids-laptop.containerfile", "system_files/kids-laptop/", "build_files/kids-laptop/",
+                    "docs/kids-laptop/"],
     "Shared build": ["build_files/"],
     "CI and repo": [".github/", "README.md", "docs/", "tests/", "renovate.json5"],
 }
@@ -38,9 +40,11 @@ SHOWN = {
     "homeserver-gui": ["Homeserver GUI", "Homeserver", "Shared build"],
     "homeserver-yami": ["Homeserver Yami", "Homeserver GUI", "Homeserver", "Shared build"],
     "claude-vm": ["Claude VM", "Shared build"],
+    "kids-laptop": ["Kids laptop"],
 }
-OWN_BUILD = ("build_files/gui/", "build_files/yami/", "build_files/claude-vm/", "build_files/claude-vm-utilities.sh")
-OWN_DOCS_TESTS = ("docs/claude-vm/", "tests/homeserver/", "tests/homeserver-gui/", "tests/homeserver-yami/", "tests/claude-vm/")
+OWN_BUILD = ("build_files/gui/", "build_files/yami/", "build_files/claude-vm/", "build_files/claude-vm-utilities.sh",
+             "build_files/kids-laptop/")
+OWN_DOCS_TESTS = ("docs/claude-vm/", "docs/kids-laptop/", "tests/homeserver/", "tests/homeserver-gui/", "tests/homeserver-yami/", "tests/claude-vm/")
 DEPS = re.compile(r"^chore\(deps\)")
 
 
