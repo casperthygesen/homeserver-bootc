@@ -113,6 +113,19 @@
       enabled: false,
     },
     {
+      // scratch-link-bleak requires bleak<3 and cryptography<47, so their next majors cannot be installed.
+      matchFileNames: ['build_files/kids-laptop/requirements.txt'],
+      matchPackageNames: ['bleak', 'cryptography'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
+    {
+      // scratch-link-bleak requires this exact websockets version.
+      matchFileNames: ['build_files/kids-laptop/requirements.txt'],
+      matchPackageNames: ['websockets'],
+      enabled: false,
+    },
+    {
       // Renovate itself (the pinned renovate version and the renovatebot/github-action) automerges for every
       // update type, in one PR together. Last, so it wins over the groups and the manual-review rules above.
       matchPackageNames: ['renovate', 'renovatebot/github-action'],

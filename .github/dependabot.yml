@@ -1,0 +1,17 @@
+---
+# Only shapes Dependabot's security updates: Renovate does the version updates.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /build_files/kids-laptop
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    # The limits scratch-link-bleak puts on its dependencies.
+    ignore:
+      - dependency-name: bleak
+        versions: [">=3"]
+      - dependency-name: cryptography
+        versions: [">=47"]
+      - dependency-name: websockets
+        versions: [">13.1"]
