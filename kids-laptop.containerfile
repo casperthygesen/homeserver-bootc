@@ -9,6 +9,8 @@ RUN mkdir -p /etc/dnf/repos.override.d && printf '%s\n' \
       '[fedora]' 'metalink=' "baseurl=${FEDORA_MIRROR}/linux/releases/\$releasever/Everything/\$basearch/os/" \
       '[updates]' 'metalink=' "baseurl=${FEDORA_MIRROR}/linux/updates/\$releasever/Everything/\$basearch/" \
       '[updates-archive]' 'enabled=0' \
+      '[rpmfusion-free]' 'metalink=' "baseurl=${RPMFUSION_MIRROR}/free/fedora/releases/\$releasever/Everything/\$basearch/os/" \
+      '[rpmfusion-free-updates]' 'metalink=' "baseurl=${RPMFUSION_MIRROR}/free/fedora/updates/\$releasever/\$basearch/" \
       '[rpmfusion-nonfree]' 'metalink=' "baseurl=${RPMFUSION_MIRROR}/nonfree/fedora/releases/\$releasever/Everything/\$basearch/os/" \
       '[rpmfusion-nonfree-updates]' 'metalink=' "baseurl=${RPMFUSION_MIRROR}/nonfree/fedora/updates/\$releasever/\$basearch/" \
     > /etc/dnf/repos.override.d/50-mirror.repo
@@ -21,11 +23,14 @@ RUN dnf -y upgrade kernel kernel-core kernel-modules kernel-modules-core \
     && kver="$(rpm -q kernel-core --qf '%{VERSION}-%{RELEASE}.%{ARCH}')" \
     && find /usr/lib/modules -mindepth 1 -maxdepth 1 ! -name "$kver" -exec rm -rf {} +
 
-# RPM Fusion nonfree (Broadcom's proprietary wl driver), with the signing key kept in this repository
+# RPM Fusion (codecs, and Broadcom's proprietary wl driver), with the signing keys kept in this repository
 FROM base AS rpmfusion
-COPY system_files/homeserver-gui/etc/yum.repos.d/rpmfusion-nonfree.repo \
+COPY system_files/homeserver-gui/etc/yum.repos.d/rpmfusion-free.repo \
+     system_files/homeserver-gui/etc/yum.repos.d/rpmfusion-free-updates.repo \
+     system_files/homeserver-gui/etc/yum.repos.d/rpmfusion-nonfree.repo \
      system_files/homeserver-gui/etc/yum.repos.d/rpmfusion-nonfree-updates.repo /etc/yum.repos.d/
-COPY system_files/homeserver-gui/etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-nonfree-fedora-45 /etc/pki/rpm-gpg/
+COPY system_files/homeserver-gui/etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-free-fedora-45 \
+     system_files/homeserver-gui/etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-nonfree-fedora-45 /etc/pki/rpm-gpg/
 
 FROM rpmfusion AS wl
 RUN kver="$(rpm -q kernel-core --qf '%{VERSION}-%{RELEASE}.%{ARCH}')" \
@@ -59,6 +64,11 @@ RUN ln -sf /usr/share/zoneinfo/Europe/Copenhagen /etc/localtime \
 COPY system_files/kids-laptop/usr/local/share/bootc/ /usr/local/share/bootc/
 RUN grep -vE '^#' /usr/local/share/bootc/packages-added | xargs -r dnf -y install --setopt=install_weak_deps=False
 
+# Codecs: Fedora ships no H.264/H.265 decoding. libva-intel-driver decodes video on the Intel chip (Ivy Bridge)
+RUN dnf -y install --setopt=install_weak_deps=False --allowerasing \
+      ffmpeg gstreamer1-plugins-bad-freeworld gstreamer1-plugins-ugly gstreamer1-plugin-openh264 \
+      mesa-va-drivers-freeworld libva-intel-driver
+
 COPY --from=wl /out/ /tmp/wl/
 RUN dnf -y install --setopt=install_weak_deps=False broadcom-wl /tmp/wl/*.rpm \
     && rm -rf /tmp/wl \
@@ -82,9 +92,9 @@ COPY --chmod=0644 system_files/homeserver/etc/containers/registries.d/ghcr.yaml 
 RUN systemctl mask sshd.service sshd.socket \
     && systemctl set-default graphical.target \
     && systemctl enable sddm.service NetworkManager.service bluetooth.service thermald.service mbpfan.service \
-        scratch-wedo-hosts.service kids-flatpaks.service bootc-fetch-apply-updates.timer \
+        scratch-wedo-hosts.service kids-flatpaks.service asger-user.service bootc-fetch-apply-updates.timer \
     && systemctl --global enable scratch-wedo.service \
-    && rm -f /etc/dnf/repos.override.d/50-mirror.repo /etc/yum.repos.d/rpmfusion-nonfree*.repo
+    && rm -f /etc/dnf/repos.override.d/50-mirror.repo /etc/yum.repos.d/rpmfusion-*.repo
 
 # The initramfs has to match the upgraded kernel
 RUN kver="$(rpm -q kernel-core --qf '%{VERSION}-%{RELEASE}.%{ARCH}')" \

@@ -133,8 +133,8 @@ jobs:
               - 'cosign.pub'
               - 'policy.json'
               - 'system_files/homeserver/etc/containers/registries.d/**'
-              - 'system_files/homeserver-gui/etc/yum.repos.d/rpmfusion-nonfree*'
-              - 'system_files/homeserver-gui/etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-nonfree-*'
+              - 'system_files/homeserver-gui/etc/yum.repos.d/rpmfusion-*'
+              - 'system_files/homeserver-gui/etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-*'
               - '!**/*.md' # docs never change an image
 
       - name: Pick images to build

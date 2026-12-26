@@ -14,6 +14,7 @@ with the home server apart from the image signature setup and the RPM Fusion rep
 | `mbpfan` | Spins the fans up earlier than the firmware does |
 | [`scratch-link-bleak`](https://github.com/rril/scratch-link-bleak) | Stands in for Scratch Link, which does not exist for Linux |
 | Kamoso, Haruna, Krita, GCompris, KTurtle | Camera, video player, drawing, educational games, first programming |
+| RPM Fusion `ffmpeg` and GStreamer plugins, `libva-intel-driver` | H.264/H.265 and other codecs Fedora leaves out |
 | Chromium | Scratch, with a policy that lets `scratch.mit.edu` reach the bridge on this computer |
 | [Prism Launcher](https://prismlauncher.org) (Flathub, installed at boot) | Minecraft Java Edition |
 
@@ -24,9 +25,17 @@ SSH is masked. It upgrades itself at night (`bootc upgrade`) and applies the upg
 1. Make the `kids-laptop-bootc` package public on GitHub, or the laptop cannot pull upgrades without a login.
 2. Run the **Create VMDK image** workflow with type `iso`, image `kids-laptop-bootc` and config
    `config-interactive.toml`.
-3. Write the ISO to a USB stick, hold <kbd>Option</kbd> while the Mac starts and pick the stick. Create the user in the
-   installer.
-4. Log in and connect to Wi-Fi. Prism Launcher installs within a few minutes.
+3. Write the ISO to a USB stick, hold <kbd>Option</kbd> while the Mac starts and pick the stick. In the installer,
+   create your own user and make it an administrator. Do not create one for the child.
+4. Log in and set the child's password: `sudo passwd asger`, or System Settings, Users.
+5. Connect to Wi-Fi. Prism Launcher installs within a few minutes.
+
+## Users
+
+| User | What it is |
+| --- | --- |
+| `asger` | The child's account, created by the image. Not an administrator. Locked until its password is set |
+| Yours | The administrator, created in the installer |
 
 ## LEGO WeDo 2.0
 
