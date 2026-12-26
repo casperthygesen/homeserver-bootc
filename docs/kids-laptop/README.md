@@ -58,9 +58,9 @@ wedo-hub-test --list                      # list the hubs in reach
 
 ### Three hubs in one project
 
-Scratch connects one hub per project. **Scratch (3 LEGO WeDo hubs)**, on the desktop and in the menu, opens TurboWarp
-with blocks that take a hub number. It needs the internet for `turbowarp.org`; the extension itself is served by
-`turbowarp-extension.service`.
+Scratch connects one hub per project. **Scratch (3 LEGO WeDo hubs)**, on the desktop and in the menu of `asger` only,
+opens TurboWarp with blocks that take a hub number. It needs the internet for `turbowarp.org`; the extension itself is
+served by the user service `scratch-wedo-3-hubs`, which also puts the shortcut in place at login.
 
 1. Open the **WeDo 2.0 x3** block category.
 2. Press the green button on one hub, click **connect hub 1** and pick it. Do the same for hubs 2 and 3. Their lights
