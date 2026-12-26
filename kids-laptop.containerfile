@@ -78,7 +78,9 @@ COPY --chmod=0644 cosign.pub /etc/pki/cosign/cosign.pub
 COPY --chmod=0644 policy.json /etc/containers/policy.json
 COPY --chmod=0644 system_files/homeserver/etc/containers/registries.d/ghcr.yaml /etc/containers/registries.d/ghcr.yaml
 
-RUN systemctl set-default graphical.target \
+# The base image enables sshd; mask it so that nothing, presets included, turns it back on
+RUN systemctl mask sshd.service sshd.socket \
+    && systemctl set-default graphical.target \
     && systemctl enable sddm.service NetworkManager.service bluetooth.service thermald.service mbpfan.service \
         scratch-wedo-hosts.service kids-flatpaks.service bootc-fetch-apply-updates.timer \
     && systemctl --global enable scratch-wedo.service \

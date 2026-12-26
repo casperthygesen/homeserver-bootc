@@ -16,7 +16,7 @@ with the home server apart from the image signature setup and the RPM Fusion rep
 | Chromium | Scratch, with a policy that lets `scratch.mit.edu` reach the bridge on this computer |
 | [Prism Launcher](https://prismlauncher.org) (Flathub, installed at boot) | Minecraft Java Edition |
 
-It upgrades itself at night (`bootc upgrade`) and applies the upgrade at the next reboot.
+SSH is masked. It upgrades itself at night (`bootc upgrade`) and applies the upgrade at the next reboot.
 
 ## Install
 
