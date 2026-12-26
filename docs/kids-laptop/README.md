@@ -13,6 +13,7 @@ with the home server apart from the image signature setup and the RPM Fusion rep
 | `nouveau` (Mesa) | The GT 650M is a Kepler card, which NVIDIA's current drivers do not support |
 | `mbpfan` | Spins the fans up earlier than the firmware does |
 | [`scratch-link-bleak`](https://github.com/rril/scratch-link-bleak) | Stands in for Scratch Link, which does not exist for Linux |
+| Kamoso, Haruna, Krita, GCompris, KTurtle | Camera, video player, drawing, educational games, first programming |
 | Chromium | Scratch, with a policy that lets `scratch.mit.edu` reach the bridge on this computer |
 | [Prism Launcher](https://prismlauncher.org) (Flathub, installed at boot) | Minecraft Java Edition |
 

@@ -22,6 +22,12 @@ spectacle
 chromium
 nss-tools
 flatpak
+# For him: camera, video player, drawing, educational games, first programming
+kamoso
+haruna
+krita
+gcompris-qt
+kturtle
 # Audio
 pipewire
 pipewire-pulseaudio
