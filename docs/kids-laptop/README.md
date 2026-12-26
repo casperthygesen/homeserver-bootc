@@ -43,7 +43,8 @@ SSH is masked. It upgrades itself at night (`bootc upgrade`) and applies the upg
 2. Add the **LEGO Education WeDo 2.0** extension.
 3. Press the green button on the hub, then pick it in Scratch. Do not pair it in the Bluetooth settings.
 
-The bridge starts at login and trusts only its own certificate, in that user's Chromium. It does not check which web page
+The bridge runs only for `asger`, so WeDo works only in that account. It starts at login, and only that user's
+Chromium trusts its certificate. It does not check which web page
 connects to it, so any page open in a browser that trusts the certificate could drive the hub.
 
 ```bash
