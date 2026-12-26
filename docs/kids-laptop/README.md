@@ -38,6 +38,11 @@ SSH is masked. It upgrades itself at night (`bootc upgrade`) and applies the upg
 | `asger` | The child's account, created by the image. Not an administrator. Locked until its password is set |
 | Yours | The administrator, created in the installer |
 
+## Look
+
+`asger` gets a dark theme with a teal accent and a dusk wallpaper (`/usr/share/wallpapers/kids-laptop.svg`) at his first
+login. It is applied once, so he can change it.
+
 ## LEGO WeDo 2.0
 
 1. Open **Scratch (LEGO WeDo)** from the menu.
