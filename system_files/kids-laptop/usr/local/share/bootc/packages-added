@@ -54,6 +54,8 @@ thermald
 lm_sensors
 # Danish language and fonts
 langpacks-da
+# the da_DK locale itself; langpacks-da only recommends it
+glibc-langpack-da
 google-noto-sans-fonts
 google-noto-color-emoji-fonts
 dejavu-sans-fonts

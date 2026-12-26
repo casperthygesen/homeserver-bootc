@@ -38,6 +38,11 @@ SSH is masked. It upgrades itself at night (`bootc upgrade`) and applies the upg
 | `asger` | The child's account, created by the image. Not an administrator. Locked until its password is set |
 | Yours | The administrator, created in the installer |
 
+## Language
+
+The system language is Danish, with the Danish Macintosh keyboard layout. Pick Danish in the installer too, since its
+choice replaces the image's default.
+
 ## Look
 
 `asger` gets a dark theme with a teal accent and a dusk wallpaper (`/usr/share/wallpapers/kids-laptop.svg`) at his first
