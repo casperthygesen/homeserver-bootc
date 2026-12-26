@@ -15,7 +15,8 @@ with the home server apart from the image signature setup and the RPM Fusion rep
 | [`scratch-link-bleak`](https://github.com/rril/scratch-link-bleak) | Stands in for Scratch Link, which does not exist for Linux |
 | Kamoso, Haruna, Krita, GCompris, KTurtle | Camera, video player, drawing, educational games, first programming |
 | RPM Fusion `ffmpeg` and GStreamer plugins, `libva-intel-driver` | H.264/H.265 and other codecs Fedora leaves out |
-| Chromium | Scratch, with a policy that lets `scratch.mit.edu` reach the bridge on this computer |
+| Chromium | Scratch, with a policy that lets `scratch.mit.edu` and `turbowarp.org` reach services on this computer |
+| Three-hub WeDo extension for [TurboWarp](https://turbowarp.org) | Scratch with three hubs in one project |
 | [Prism Launcher](https://prismlauncher.org) (Flathub, installed at boot) | Minecraft Java Edition |
 
 SSH is masked. It upgrades itself at night (`bootc upgrade`) and applies the upgrade at the next reboot.
@@ -54,6 +55,18 @@ wedo-hub-test                             # light up the three hubs at home and 
 wedo-hub-test ADDRESS [ADDRESS ...]       # the same for other hubs
 wedo-hub-test --list                      # list the hubs in reach
 ```
+
+### Three hubs in one project
+
+Scratch connects one hub per project. **Scratch (3 LEGO WeDo hubs)**, on the desktop and in the menu, opens TurboWarp
+with blocks that take a hub number. It needs the internet for `turbowarp.org`; the extension itself is served by
+`turbowarp-extension.service`.
+
+1. Open the **WeDo 2.0 x3** block category.
+2. Press the green button on one hub, click **connect hub 1** and pick it. Do the same for hubs 2 and 3. Their lights
+   turn blue, green and red. Connect them again after reloading the page.
+
+Motor A is the hub's port 1 and motor B its port 2. Projects that use these blocks do not run on `scratch.mit.edu`.
 
 ## Minecraft
 

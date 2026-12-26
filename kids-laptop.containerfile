@@ -92,7 +92,7 @@ COPY --chmod=0644 system_files/homeserver/etc/containers/registries.d/ghcr.yaml 
 RUN systemctl mask sshd.service sshd.socket \
     && systemctl set-default graphical.target \
     && systemctl enable sddm.service NetworkManager.service bluetooth.service thermald.service mbpfan.service \
-        scratch-wedo-hosts.service kids-flatpaks.service asger-user.service bootc-fetch-apply-updates.timer \
+        scratch-wedo-hosts.service turbowarp-extension.service kids-flatpaks.service asger-user.service bootc-fetch-apply-updates.timer \
     && systemctl --global enable scratch-wedo.service \
     && rm -f /etc/dnf/repos.override.d/50-mirror.repo /etc/yum.repos.d/rpmfusion-*.repo
 
