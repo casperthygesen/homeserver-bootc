@@ -33,6 +33,7 @@ jobs:
           - homeserver-gui-bootc
           - homeserver-yami-bootc
           - claude-vm-bootc
+          - kids-laptop-bootc
     concurrency:
       group: cleanup-images-${{ matrix.image }}
     permissions:

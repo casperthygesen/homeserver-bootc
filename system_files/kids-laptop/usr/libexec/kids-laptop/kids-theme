@@ -1,0 +1,24 @@
+#!/usr/bin/bash
+# Colourful dark desktop for the child's account. Applied once, so that his own later choices stay.
+set -euo pipefail
+
+[[ $(id -un) == asger ]] || exit 0
+done_marker="${XDG_CONFIG_HOME:-$HOME/.config}/kids-theme-applied"
+[[ ! -e $done_marker ]] || exit 0
+
+wallpaper=/usr/share/wallpapers/kids-laptop.svg
+
+# Autostart can run before the desktop is ready to take the wallpaper
+for _ in {1..30}; do
+    if plasma-apply-wallpaperimage "$wallpaper"; then
+        plasma-apply-colorscheme BreezeDark
+        plasma-apply-colorscheme --accent-color "#00c2a8"
+        kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image \
+            --group General --key Image "file://$wallpaper"
+        touch "$done_marker"
+        exit 0
+    fi
+    sleep 2
+done
+echo "the desktop did not take the wallpaper; trying again at the next login" >&2
+exit 1

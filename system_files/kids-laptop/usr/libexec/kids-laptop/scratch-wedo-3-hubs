@@ -1,0 +1,9 @@
+#!/usr/bin/bash
+# TurboWarp with the three-hub extension. Its blocks talk to the hubs through Web Bluetooth, which Chromium on Linux
+# only offers with experimental web features on. The separate profile keeps that setting away from normal browsing,
+# and makes it apply even when Chromium is already open.
+exec chromium-browser \
+    --user-data-dir="$HOME/.config/chromium-wedo-3-hubs" \
+    --enable-experimental-web-platform-features \
+    --no-first-run --no-default-browser-check \
+    "https://turbowarp.org/editor?extension=http://localhost:8000/wedo2-three-hubs.js"

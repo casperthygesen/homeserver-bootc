@@ -1,0 +1,11 @@
+[Unit]
+Description=Create Asger's account
+Before=display-manager.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+# Not an administrator, and locked until a parent sets a password: none can be in this public image
+ExecStart=/usr/bin/bash -c "id asger >/dev/null 2>&1 || useradd --create-home --uid 1100 --comment Asger asger"
+
+[Install]
+WantedBy=multi-user.target

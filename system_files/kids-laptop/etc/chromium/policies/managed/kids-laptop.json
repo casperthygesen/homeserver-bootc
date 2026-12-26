@@ -1,0 +1,7 @@
+{
+  "LocalNetworkAccessAllowedForUrls": ["https://scratch.mit.edu", "https://turbowarp.org"],
+  "LoopbackNetworkAllowedForUrls": ["https://scratch.mit.edu", "https://turbowarp.org"],
+  "ManagedBookmarks": [
+    { "name": "Scratch", "url": "https://scratch.mit.edu/projects/editor/" }
+  ]
+}

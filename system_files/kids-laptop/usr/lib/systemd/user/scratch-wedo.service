@@ -1,0 +1,13 @@
+[Unit]
+Description=Scratch Link replacement for LEGO WeDo 2.0
+# Only in the child's session: the bridge has a fixed port, and each user's browser trusts only their own certificate
+ConditionUser=asger
+
+[Service]
+ExecStart=/usr/libexec/kids-laptop/scratch-wedo
+# Also covers starting before scratch-wedo-hosts.service has run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

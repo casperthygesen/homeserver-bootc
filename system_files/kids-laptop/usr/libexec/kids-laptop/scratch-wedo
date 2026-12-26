@@ -1,0 +1,23 @@
+#!/usr/bin/bash
+# Starts the Scratch Link replacement. Chromium has to trust its certificate, which is per user, so it is created,
+# renewed and imported here instead of at image build time.
+set -euo pipefail
+
+venv=/usr/lib/scratch-wedo
+dir="$HOME/.local/share/scratch-link-bleak"
+db="$HOME/.pki/nssdb"
+nick="Scratch Link Bleak Local Server"
+
+# The certificate lasts a year; replace the pair when it is about to expire or incomplete
+if [[ ! -f $dir/server.key ]] || ! openssl x509 -checkend $((30 * 86400)) -noout -in "$dir/server.crt" >/dev/null 2>&1; then
+    rm -f "$dir/server.crt" "$dir/server.key"
+    "$venv/bin/scratch-link-bleak" --setup
+fi
+
+mkdir -p "$db"
+[[ -f $db/cert9.db ]] || certutil -d "sql:$db" -N --empty-password
+certutil -d "sql:$db" -D -n "$nick" 2>/dev/null || true
+# "P,,": trusted as this one server only, not as a certificate authority
+certutil -d "sql:$db" -A -t "P,," -n "$nick" -i "$dir/server.crt"
+
+exec "$venv/bin/scratch-link-bleak"

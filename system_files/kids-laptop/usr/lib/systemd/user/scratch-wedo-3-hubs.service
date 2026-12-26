@@ -1,0 +1,15 @@
+[Unit]
+Description=Three-hub WeDo shortcut and TurboWarp extension
+ConditionUser=asger
+
+[Service]
+# The shortcut is put in place here, not in /etc/skel or /usr/share/applications, so that other users do not get it
+ExecStartPre=/usr/bin/install -D -m 0755 /usr/share/kids-laptop/scratch-wedo-3-hubs.desktop %h/Desktop/scratch-wedo-3-hubs.desktop
+ExecStartPre=/usr/bin/install -D -m 0755 /usr/share/kids-laptop/scratch-wedo-3-hubs.desktop %h/.local/share/applications/scratch-wedo-3-hubs.desktop
+# TurboWarp only runs an extension outside its sandbox, which Bluetooth needs, when it comes from localhost:8000
+ExecStart=/usr/bin/python3 -I -m http.server 8000 --bind 127.0.0.1 --directory /usr/share/kids-laptop/turbowarp
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

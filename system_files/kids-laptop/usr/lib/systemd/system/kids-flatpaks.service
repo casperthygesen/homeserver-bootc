@@ -1,0 +1,15 @@
+[Unit]
+Description=Install and update Prism Launcher (Minecraft)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+ExecStart=/usr/bin/flatpak install --system --noninteractive --or-update flathub org.prismlauncher.PrismLauncher
+# No network yet on a fresh install: Wi-Fi is set up after the first login
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

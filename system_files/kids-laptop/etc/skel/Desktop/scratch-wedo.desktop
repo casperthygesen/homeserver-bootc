@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Scratch (LEGO WeDo)
+Name[da]=Scratch (LEGO WeDo)
+Exec=chromium-browser --new-window https://scratch.mit.edu/projects/editor/
+Icon=chromium-browser
+Categories=Education;

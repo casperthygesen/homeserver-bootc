@@ -1,0 +1,10 @@
+[Unit]
+Description=Point Scratch's device manager name at this computer
+
+[Service]
+Type=oneshot
+# /etc/hosts cannot be written while the image is built
+ExecStart=/usr/bin/bash -c "grep -q 'device-manager\\.scratch\\.mit\\.edu' /etc/hosts || echo '127.0.0.1 device-manager.scratch.mit.edu' >> /etc/hosts"
+
+[Install]
+WantedBy=multi-user.target

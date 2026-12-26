@@ -29,6 +29,14 @@ GROUPS = {
                         "tests/homeserver-yami/"],
     "Claude VM": ["claude-vm.containerfile", "system_files/claude-vm/", "build_files/claude-vm/",
                   "build_files/claude-vm-utilities.sh", "docs/claude-vm/", "tests/claude-vm/"],
+    "Kids laptop": ["kids-laptop.containerfile", "system_files/kids-laptop/", "build_files/kids-laptop/",
+                    "docs/kids-laptop/"],
+    # copied into kids-laptop as well as other images
+    "Signing and repositories": ["cosign.pub", "policy.json", "system_files/homeserver/etc/containers/registries.d/"]
+    + [f"system_files/homeserver-gui/etc/yum.repos.d/rpmfusion-{kind}{repo}.repo"
+       for kind in ("free", "nonfree") for repo in ("", "-updates")]
+    + [f"system_files/homeserver-gui/etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-{kind}-fedora-45"
+       for kind in ("free", "nonfree")],
     "Shared build": ["build_files/"],
     "CI and repo": [".github/", "README.md", "docs/", "tests/", "renovate.json5"],
 }
@@ -38,9 +46,11 @@ SHOWN = {
     "homeserver-gui": ["Homeserver GUI", "Homeserver", "Shared build"],
     "homeserver-yami": ["Homeserver Yami", "Homeserver GUI", "Homeserver", "Shared build"],
     "claude-vm": ["Claude VM", "Shared build"],
+    "kids-laptop": ["Kids laptop", "Signing and repositories"],
 }
-OWN_BUILD = ("build_files/gui/", "build_files/yami/", "build_files/claude-vm/", "build_files/claude-vm-utilities.sh")
-OWN_DOCS_TESTS = ("docs/claude-vm/", "tests/homeserver/", "tests/homeserver-gui/", "tests/homeserver-yami/", "tests/claude-vm/")
+OWN_BUILD = ("build_files/gui/", "build_files/yami/", "build_files/claude-vm/", "build_files/claude-vm-utilities.sh",
+             "build_files/kids-laptop/")
+OWN_DOCS_TESTS = ("docs/claude-vm/", "docs/kids-laptop/", "tests/homeserver/", "tests/homeserver-gui/", "tests/homeserver-yami/", "tests/claude-vm/")
 DEPS = re.compile(r"^chore\(deps\)")
 
 

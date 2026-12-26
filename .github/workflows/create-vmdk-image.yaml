@@ -23,6 +23,7 @@ on:
           - homeserver-gui-bootc
           - homeserver-yami-bootc
           - claude-vm-bootc
+          - kids-laptop-bootc
         default: homeserver-bootc
       context:
         description: "Build context (path)"

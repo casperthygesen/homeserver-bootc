@@ -1,0 +1,64 @@
+# KDE Plasma and login screen
+plasma-desktop
+plasma-workspace
+sddm
+sddm-wayland-plasma
+sddm-breeze
+sddm-kcm
+breeze-icon-theme
+plasma-breeze
+aurorae
+kwin
+kscreen
+kscreenlocker
+polkit-kde
+kde-gtk-config
+dolphin
+konsole
+kwrite
+gwenview
+spectacle
+# Apps
+chromium
+nss-tools
+flatpak
+# For him: camera, video player, drawing, educational games, first programming
+kamoso
+haruna
+krita
+gcompris-qt
+kturtle
+# Audio
+pipewire
+pipewire-pulseaudio
+wireplumber
+plasma-pa
+kde-settings-pulseaudio
+# Network and Bluetooth (the wl Wi-Fi driver needs wpa_supplicant)
+NetworkManager
+NetworkManager-wifi
+NetworkManager-config-connectivity-fedora
+wpa_supplicant
+plasma-nm
+bluez
+bluedevil
+# Graphics: Intel and nouveau
+mesa-dri-drivers
+mesa-vulkan-drivers
+intel-gpu-firmware
+nvidia-gpu-firmware
+# Power and temperature
+upower
+tuned-ppd
+thermald
+lm_sensors
+# Danish language and fonts
+langpacks-da
+# the da_DK locale itself; langpacks-da only recommends it
+glibc-langpack-da
+google-noto-sans-fonts
+google-noto-color-emoji-fonts
+dejavu-sans-fonts
+# Boot splash
+plymouth
+plymouth-system-theme

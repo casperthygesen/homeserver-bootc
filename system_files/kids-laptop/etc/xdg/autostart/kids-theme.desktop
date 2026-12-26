@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Kids theme
+Exec=/usr/libexec/kids-laptop/kids-theme
+OnlyShowIn=KDE;
+NoDisplay=true
