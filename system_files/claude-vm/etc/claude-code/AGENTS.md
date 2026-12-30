@@ -148,6 +148,11 @@ directory is missing, the user named this repo explicitly, so re-clone it with
 `git clone --depth 1 https://github.com/oneuptime/blog /var/home/claude/workspace/oneuptime-blog` in the background
 (it is slow).
 
+## Microsoft documentation
+
+For .NET, ASP.NET Core and Azure, look up what Microsoft recommends with the `microsoft-learn` MCP server, and link the page,
+rather than answer from memory.
+
 ## Installed software
 
 The image ships these, so use them instead of installing or reimplementing them (`/usr` is read-only; anything else goes
