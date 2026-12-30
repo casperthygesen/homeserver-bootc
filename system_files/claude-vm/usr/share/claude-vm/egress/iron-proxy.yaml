@@ -52,6 +52,7 @@ transforms:
         - "*.go.dev"
         - "*.json.schemastore.org"
         - "*.kubernetes.io"
+        - "*.learn.microsoft.com"
         - "*.mcr.microsoft.com"
         - "*.nodejs.org"
         - "*.npmjs.com"
