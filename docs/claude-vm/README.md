@@ -304,7 +304,7 @@ flowchart LR
 ```
 
 - **Only allowlisted names resolve.** Web traffic (80/443) goes to the caller's proxy, whatever address it was sent to, and the proxy
-  picks the upstream from the SNI or Host and refuses names off the allowlist (403). Other ports, IPv6 and another user's proxy are
+  picks the upstream from the SNI or Host and refuses names off the allowlist (plain HTTP gets a 403, HTTPS a failed TLS connection). Other ports, IPv6 and another user's proxy are
   refused by nftables.
 - **The agents' proxies end TLS** with a private CA (trusted system-wide and via `NODE_EXTRA_CA_CERTS`) to swap the GitHub token in. Tools
   with their own trust store fail on every host. **Containers pass TLS through** (`IRON_TLS_MODE=sni-only`), so they need no CA and
@@ -313,7 +313,7 @@ flowchart LR
   gateway enforces the list for every process, so the sandbox only follows the permission mode. `run-remote-control` starts new
   sessions with `--permission-mode bypassPermissions` so git, `gh` and the registries work without prompts; a session started in
   another mode (client selector) gets the prompts back.
-- **Blocks** show as a 403 or "connection refused". `sudo claude-vm-egress blocked` summarises them, `claude-vm-egress allowed` lists the hosts.
+- **Blocks** show as a failed TLS connection, a 403 or "connection refused". `sudo claude-vm-egress blocked` summarises them, `claude-vm-egress allowed` lists the hosts.
 - Root, `caspertdk`, `bootc upgrade`, dnf and the Pinggy tunnel are not restricted. SSH and git-over-SSH are blocked; use HTTPS remotes.
 - A guardrail, not a hard boundary: an allowed host that accepts writes can carry data out.
 

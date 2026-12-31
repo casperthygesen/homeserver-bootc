@@ -165,8 +165,11 @@ as_agent getent hosts github.com >/dev/null
 must_fail as_agent getent hosts example.com
 must_fail as_agent curl -sSf --max-time 10 -o /dev/null https://example.com
 must_fail as_agent curl -sSf --max-time 10 -o /dev/null https://1.1.1.1
-# a name pinned to an address bypasses the DNS filter but not the proxy: it is redirected there and refused (403)
-[ "$(as_agent curl -s --max-time 10 -o /dev/null -w '%{http_code}' --resolve example.com:443:93.184.216.34 https://example.com)" = 403 ]
+# a name pinned to an address bypasses the DNS filter but not the proxy: it is redirected there and refused in the TLS
+# handshake (curl exit 35)
+rc=0
+as_agent curl -s --max-time 10 -o /dev/null --resolve example.com:443:93.184.216.34 https://example.com || rc=$?
+[ "$rc" = 35 ]
 must_fail as_agent timeout 10 bash -c 'exec 3<>/dev/tcp/github.com/22'
 # the proxy address answers on the proxy's ports only: sshd listens on it too
 must_fail as_agent timeout 10 bash -c 'exec 3<>/dev/tcp/127.0.0.2/22'
