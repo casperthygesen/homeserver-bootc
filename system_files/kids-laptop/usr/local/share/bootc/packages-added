@@ -44,6 +44,8 @@ bluez
 bluedevil
 # Graphics: Intel and nouveau
 mesa-dri-drivers
+# kwin loads libGLESv2 at run time and crashes without it; only a weak dependency pulls it in
+libglvnd-gles
 mesa-vulkan-drivers
 intel-gpu-firmware
 nvidia-gpu-firmware
