@@ -5,8 +5,9 @@ echo "== home directory tree =="
 sudo tree -uag /home/ -L 4 --si --du
 echo "== all users (getent passwd): =="
 sudo getent passwd
-echo "== all shadow (getent shadow): =="
-sudo getent shadow
+echo "== all shadow (getent shadow), hashes hidden: =="
+# the job log is public
+sudo getent shadow | awk -F: -v OFS=: '$2 ~ /\$/ { $2 = "<hash>" } { print }'
 echo "== getent group wheel =="
 sudo getent group wheel
 echo "== /etc/subuid and /etc/subgid: =="
