@@ -23,13 +23,17 @@ blocked)
     fi
     # iron-proxy logs one JSON audit line per request to the journal: a request it refused has audit.action "reject"
     # (rejected_by: allowlist, secrets, ...). Tests and the proxy's own noise stay out.
-    refused='select(.msg == "request" and .audit.action == "reject")'
+    # A proxy that ends TLS refuses an unlisted host in the handshake, before there is a request: only a plain line of
+    # Go's HTTP server says so. It is turned into the same shape.
+    refused='(fromjson? // (capture("^(?<d>[0-9/]+) (?<t>[0-9:]+) http: TLS handshake error from .*: SNI host \"(?<host>[A-Za-z0-9._-]+)\" not allowed$")
+        | {time: "\(.d | gsub("/"; "-"))T\(.t)", msg: "request", audit: {host, sni: .host, action: "reject"}, rejected_by: "allowlist"}))
+        | select(.msg == "request" and .audit.action == "reject")'
     if ((raw)); then
-        exec journalctl --no-pager -o cat -b -u 'claude-vm-egress-proxy@*' "$@" | jq -c "$refused"
+        exec journalctl --no-pager -o cat -b -u 'claude-vm-egress-proxy@*' "$@" | jq -Rc "$refused"
     fi
     # one line per host: count, last time, scheme, host (https is a request with an SNI; iron-proxy says mode "mitm" for plain HTTP too)
     journalctl --no-pager -o cat -b -u 'claude-vm-egress-proxy@*' "$@" |
-        jq -Rr "fromjson? | $refused | [.time, (if (.audit.sni // \"\") != \"\" then \"https\" else \"http\" end), ((.audit.host // \"(no host)\") | sub(\":[0-9]+\$\"; \"\"))] | join(\" \")" |
+        jq -Rr "$refused | [.time, (if (.audit.sni // \"\") != \"\" then \"https\" else \"http\" end), ((.audit.host // \"(no host)\") | sub(\":[0-9]+\$\"; \"\"))] | join(\" \")" |
         awk '{ key = $2 " " $3; count[key]++; last[key] = $1 } END { for (k in count) print count[k], last[k], k }' |
         sort -k1,1nr -k4,4
     ;;
