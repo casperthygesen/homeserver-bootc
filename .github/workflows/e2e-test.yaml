@@ -186,6 +186,10 @@ jobs:
             -p 2222 \
             ${SSH_USERNAME}@localhost \
               'sudo journalctl -b --no-pager -o short-precise | tail -n +1' > out/journal/boot.log || true
+          # In the job log too: the step summary cannot be read through the API
+          echo "::group::Journal warnings"
+          ssh "${SSH_OPTS[@]}" -i "$SSH_KEY" -p 2222 ${SSH_USERNAME}@localhost 'bash -s' < tests/journal-warnings.sh || true
+          echo "::endgroup::"
           # The guest's serial console shows a boot that never reaches sshd; the journal above needs SSH.
           echo "::group::QEMU serial console (last 300 lines)"
           sudo tail -n 300 out/qemu-serial.log || true
