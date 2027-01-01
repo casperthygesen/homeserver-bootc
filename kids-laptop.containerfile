@@ -80,6 +80,10 @@ RUN python3 -m venv /usr/lib/scratch-wedo \
     && PIP_NO_CACHE_DIR=1 /usr/lib/scratch-wedo/bin/pip install --require-hashes -r /tmp/requirements.txt \
     && rm /tmp/requirements.txt
 
+# Chromium freezes at start as a native Wayland client on this Mac's NVIDIA chip (nouveau). Through XWayland it does not,
+# and keeps the GPU, which Scratch needs for WebGL
+RUN echo 'CHROMIUM_FLAGS+=" --ozone-platform=x11"' >> /etc/chromium/chromium.conf
+
 COPY --from=mbpfan /out/ /
 COPY system_files/kids-laptop/ /
 
