@@ -7,7 +7,7 @@ set -ouex pipefail
 # yami (https://github.com/Trendorin/yami): the shell and its modules from the release's ready binaries, staged the way a
 # distribution package would (stage.sh, docs/PACKAGING.md upstream). --managed turns the in-app updater off: updates arrive
 # with the image, through Renovate and bootc upgrade.
-YAMI_VERSION="v3.1.0" # renovate: datasource=github-releases depName=Trendorin/yami
+YAMI_VERSION="v4.0.1" # renovate: datasource=github-releases depName=Trendorin/yami
 # The release key of keys/allowed_signers upstream, kept next to this script so a changed key shows up in a pull request
 SIGNER="193045225+Trendorin@users.noreply.github.com"
 NIRI_MIN="26.04"
