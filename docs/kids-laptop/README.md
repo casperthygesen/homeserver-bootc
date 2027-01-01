@@ -51,6 +51,11 @@ choice replaces the image's default.
 `asger` gets a dark theme with a teal accent and a dusk wallpaper (`/usr/share/wallpapers/kids-laptop.svg`) at his first
 login. It is applied once, so he can change it.
 
+## Chromium
+
+Chromium runs through XWayland (`--ozone-platform=x11` in `/etc/chromium/chromium.conf`): as a native Wayland client it
+freezes at start on this Mac.
+
 ## LEGO WeDo 2.0
 
 1. Open **Scratch (LEGO WeDo)** from the menu.
