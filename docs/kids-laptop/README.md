@@ -54,6 +54,18 @@ choice replaces the image's default.
 `asger` gets a dark theme with a teal accent and a dusk wallpaper (`/usr/share/wallpapers/kids-laptop.svg`) at his first
 login. It is applied once, so he can change it.
 
+## Graphics clock
+
+A kernel argument sets the NVIDIA card to its highest clock level, `0f`, which the open driver does not do by itself.
+This also applies on battery. To try another level until the next restart, list them and write one back:
+
+```bash
+sudo sh -c 'cat /sys/kernel/debug/dri/0000:01:00.0/pstate'
+echo 0a | sudo tee /sys/kernel/debug/dri/0000:01:00.0/pstate
+```
+
+If the screen freezes during startup, pick the previous entry in the boot menu.
+
 ## Chromium
 
 Chromium runs through XWayland (`--ozone-platform=x11` in `/etc/chromium/chromium.conf`): as a native Wayland client it

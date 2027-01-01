@@ -1,0 +1,3 @@
+# nouveau leaves the GT 650M at its low boot clock. 15 is level 0f, the highest.
+kargs = ["nouveau.config=NvClkMode=15"]
+match-architectures = ["x86_64"]
