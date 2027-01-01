@@ -41,6 +41,9 @@ SSH is masked. It upgrades itself at night (`bootc upgrade`) and applies the upg
 `asger` is logged in at startup, without a password. To log in as another user, log out; the login screen then
 has `asger` preselected.
 
+The KDE wallet is off, as an automatic login cannot unlock it. Passwords saved in Chromium are therefore not
+encrypted on the disk.
+
 ## Language
 
 The system language is Danish, with the Danish Macintosh keyboard layout. Pick Danish in the installer too, since its

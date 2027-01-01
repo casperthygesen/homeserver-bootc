@@ -1,0 +1,3 @@
+# No wallet prompts: the automatic login gives no password to unlock a wallet with
+[Wallet]
+Enabled=false
